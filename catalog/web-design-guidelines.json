@@ -1,7 +1,9 @@
 {
   "id": "web-design-guidelines",
   "title": "Web Design Guidelines",
-  "category": "设计创意",
+  "displayName": "界面规范检查",
+  "category": "画图设计",
+  "subcategory": "网页设计",
   "summary": "按内置网页规范审查界面代码，定位键盘操作、表单反馈和移动布局中的问题。",
   "repo": "vercel-labs/agent-skills",
   "ref": "18e8440f8e9eebe072fe1617bf19af957e942a97",

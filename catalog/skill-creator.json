@@ -1,7 +1,9 @@
 {
   "id": "skill-creator",
   "title": "Skill Creator",
-  "category": "开发工具",
+  "displayName": "技能创建与评估",
+  "category": "代码研发",
+  "subcategory": "技能开发",
   "summary": "把重复工作写成可复用的 Skill，用真实任务对比前后效果，逐轮改进。",
   "repo": "anthropics/skills",
   "ref": "719bc4d770751e89b8937629f83a2f87bcdef070",

@@ -1,7 +1,9 @@
 {
   "id": "webapp-testing",
   "title": "Web App Testing",
-  "category": "测试质量",
+  "displayName": "网页自动化测试",
+  "category": "代码研发",
+  "subcategory": "测试调试",
   "summary": "用 Playwright 操作本地网页，复现交互问题并留下截图和控制台日志。",
   "repo": "anthropics/skills",
   "ref": "719bc4d770751e89b8937629f83a2f87bcdef070",

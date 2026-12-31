@@ -1,7 +1,9 @@
 {
   "id": "systematic-debugging",
   "title": "Systematic Debugging",
-  "category": "测试质量",
+  "displayName": "系统化排错",
+  "category": "代码研发",
+  "subcategory": "测试调试",
   "summary": "从报错和复现步骤追到故障源头，每次只验证一个假设，再用回归测试确认修复。",
   "repo": "obra/superpowers",
   "ref": "522986dabe61efd8bee711a6ffe30df679cf6195",

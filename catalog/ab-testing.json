@@ -1,7 +1,9 @@
 {
   "id": "ab-testing",
   "title": "A/B Testing",
-  "category": "数据分析",
+  "displayName": "A/B 实验设计",
+  "category": "文案营销",
+  "subcategory": "效果分析",
   "summary": "把页面改版想法写成 A/B 实验方案，估算样本量、约定停止条件并解读结果。",
   "repo": "coreyhaines31/marketingskills",
   "ref": "47035bbd89c1b472dc54c011189d234d68e9c234",

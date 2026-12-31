@@ -1,7 +1,9 @@
 {
   "id": "mcp-builder",
   "title": "MCP Builder",
-  "category": "开发工具",
+  "displayName": "MCP 服务开发",
+  "category": "代码研发",
+  "subcategory": "工具集成",
   "summary": "将现有 API 接入 AI 助手，设计 MCP 工具、参数校验和可重复的测试。",
   "repo": "anthropics/skills",
   "ref": "719bc4d770751e89b8937629f83a2f87bcdef070",

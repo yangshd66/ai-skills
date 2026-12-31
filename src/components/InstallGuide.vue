@@ -28,8 +28,7 @@ const path = computed(() => target.value.folder + props.id + '/SKILL.md')
       <code>{{ target.folder }}</code> 文件夹，确认入口路径如下。
     </p>
     <button class="snippet" title="复制入口路径" @click="$emit('copy', path)">
-      <code>{{ path }}</code
-      ><Copy :size="15" />
+      <code>{{ path }}</code><Copy :size="15" />
     </button>
     <p>
       在项目中打开 {{ target.name }} 的新会话，输入

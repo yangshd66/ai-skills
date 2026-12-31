@@ -1,7 +1,9 @@
 {
   "id": "frontend-design",
   "title": "Frontend Design",
-  "category": "设计创意",
+  "displayName": "前端界面设计",
+  "category": "画图设计",
+  "subcategory": "网页设计",
   "summary": "从产品内容出发，设计有辨识度的网页，把字体、配色与布局落实到前端代码。",
   "repo": "anthropics/skills",
   "ref": "719bc4d770751e89b8937629f83a2f87bcdef070",

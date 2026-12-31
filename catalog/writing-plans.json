@@ -1,7 +1,9 @@
 {
   "id": "writing-plans",
   "title": "Writing Plans",
-  "category": "开发工具",
+  "displayName": "开发任务拆解",
+  "category": "代码研发",
+  "subcategory": "需求与规划",
   "summary": "把确认过的需求拆成可独立验收的开发任务，列清文件、接口、测试和预期结果。",
   "repo": "obra/superpowers",
   "ref": "522986dabe61efd8bee711a6ffe30df679cf6195",

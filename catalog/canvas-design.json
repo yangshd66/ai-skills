@@ -1,7 +1,9 @@
 {
   "id": "canvas-design",
   "title": "Canvas Design",
-  "category": "设计创意",
+  "displayName": "海报与视觉设计",
+  "category": "画图设计",
+  "subcategory": "海报插画",
   "summary": "从一个主题构思海报与静态艺术作品，交付设计说明和 PNG 或 PDF 成品。",
   "repo": "anthropics/skills",
   "ref": "719bc4d770751e89b8937629f83a2f87bcdef070",

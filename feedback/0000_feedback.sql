@@ -1,0 +1,8 @@
+CREATE TABLE skill_feedback (
+  skill TEXT NOT NULL,
+  device TEXT NOT NULL,
+  liked INTEGER NOT NULL DEFAULT 0 CHECK(liked IN (0, 1)),
+  visits INTEGER NOT NULL DEFAULT 0,
+  last_day INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (skill, device)
+) WITHOUT ROWID;

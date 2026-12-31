@@ -29,10 +29,12 @@ function validate(s, file) {
     /^[\w-]+\/[\w.-]+$/.test(s.repo) && safe(s.repo) && /^[a-f0-9]{40}$/.test(s.ref),
     s.id + ' 来源或版本无效',
   )
+  const guide = readFileSync('guides/' + s.id + '.md', 'utf8')
+  assert(/^## +\S/m.test(guide), s.id + ' 缺少 Markdown 实操教程')
   assert(safe(s.path) && safe(s.licensePath))
   assert(['MIT', 'Apache-2.0'].includes(s.license), '请先核对许可并配置打包规则')
-  assert(['设计创意', '开发工具', '测试质量', '办公效率', '内容写作', '数据分析'].includes(s.category))
-  assert([s.title, s.intro, s.summary, s.example].every(content))
+  assert(['写小说', '拍漫剧', '代码研发', '画图设计', '办公效率', '文案营销'].includes(s.category))
+  assert([s.displayName, s.subcategory, s.title, s.intro, s.summary, s.example].every(content))
   assert(new Date(s.updated).toISOString().slice(0, 10) === s.updated)
   for (const items of [s.requirements, s.maintenance, s.tags])
     assert(Array.isArray(items) && items.length && items.every(content))
@@ -99,7 +101,8 @@ function archive(s) {
       add('upstream/' + file, readFileSync('licenses/vercel-labs/' + file))
     }
   }
-  if (s.id === 'canvas-design') add('upstream/THIRD_PARTY_NOTICES.md', files['THIRD_PARTY_NOTICES.md'])
+  if (['canvas-design', 'xlsx', 'pptx'].includes(s.id))
+    add('upstream/THIRD_PARTY_NOTICES.md', files['THIRD_PARTY_NOTICES.md'])
   if (['copy-editing', 'copywriting'].includes(s.id))
     add('upstream/Profound-LICENSE', readFileSync('licenses/Profound-LICENSE'))
   add('upstream/SOURCE.txt', strToU8(sourceText(s)))

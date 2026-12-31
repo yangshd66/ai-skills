@@ -4,6 +4,11 @@
     "files": 6,
     "sha256": "60d98588ee591f505505c5c549c330f9006b3cd2a65e0acc82f5602c5d27fddb"
   },
+  "archify": {
+    "size": 6524333,
+    "files": 815,
+    "sha256": "fa323e722a7a30e7fc8030b63513cb2f2ab8390b4d99438f7c92c2216da7fe28"
+  },
   "brainstorming": {
     "size": 34385,
     "files": 10,
@@ -13,6 +18,11 @@
     "size": 2735157,
     "files": 85,
     "sha256": "3dd0efba3484e2a1759e375efed41c0051aa980e6d5efafbdaece32b2f116839"
+  },
+  "character-sim-skill": {
+    "size": 6927,
+    "files": 3,
+    "sha256": "2850248d2b3eee300340dff42579cd25e2cb7da6a2eacac6b5db1eb10247a8ec"
   },
   "copy-editing": {
     "size": 22850,
@@ -49,10 +59,60 @@
     "files": 6,
     "sha256": "635a4172f4965f19e0f69ce85af7d238fbe9609046473e1de03debed79ce595a"
   },
+  "pptx": {
+    "size": 205327,
+    "files": 60,
+    "sha256": "d1d91d47f5687f837301ff6b3e67efe2acf6a103a5b24ddb5688424ef188f3ef"
+  },
+  "short-drama-assets": {
+    "size": 19960,
+    "files": 8,
+    "sha256": "8bca051734a9c4ccd12a50d84bbbb398356fc55a51a8475d37313e03cd84648b"
+  },
+  "short-drama-image-prompts": {
+    "size": 15876,
+    "files": 8,
+    "sha256": "a3538035cff90a25e3f7b4694168dbe7b63e736b97358fc0124c0537cb93b841"
+  },
+  "short-drama-novel-analyze": {
+    "size": 32024,
+    "files": 9,
+    "sha256": "3332f876cb90224be33e9253f6c7e1d65b78e7f5e0b3bdbe4fbfa9ca0bd0c811"
+  },
+  "short-drama-review": {
+    "size": 28714,
+    "files": 11,
+    "sha256": "e29063f4d806d9f9c081f5736d638660756b03fd45c13002a0b47ffba0355b18"
+  },
+  "short-drama-storyboard": {
+    "size": 35852,
+    "files": 11,
+    "sha256": "eaf7c37948c8e9e23bd24716060dae7e96a2606372cc99351676bd9b15c5b34f"
+  },
   "skill-creator": {
     "size": 74855,
     "files": 19,
     "sha256": "c00ea5c219ebf96965c574e917aeeb15a443781bb9e89a1cf89613a555ec8c7e"
+  },
+  "story-deslop": {
+    "size": 83620,
+    "files": 14,
+    "sha256": "44c186b350635d4329cd75e41d0fac26faad443f00f54a0c844b307de3075d21"
+  },
+  "story-long-write": {
+    "size": 560221,
+    "files": 67,
+    "sha256": "0fb97a17776b442598971f23c75b5be1f034ee5576ca32e122eef62ff024a911"
+  },
+  "story-review": {
+    "size": 125136,
+    "files": 22,
+    "sha256": "543172912d01771e6cf88e2869009769fac1047f4a356b9edaee9d4fe98b4f38"
+  },
+  "story-short-write": {
+    "size": 341626,
+    "files": 44,
+    "sha256": "849f00a2083b425e0b09317f7e5b0157759459cdce6d0920ff147010346da832"
   },
   "systematic-debugging": {
     "size": 14242,
@@ -83,5 +143,10 @@
     "size": 5754,
     "files": 3,
     "sha256": "12d2ea236286ce777a3fae6a04477cfba35f3b30b7fa98e45a7896bceb4fdc16"
+  },
+  "xlsx": {
+    "size": 191370,
+    "files": 55,
+    "sha256": "f43a2643ab331aac3627725f4029b33699a0c992bb949a19fd5c57cc5cb01c59"
   }
 }

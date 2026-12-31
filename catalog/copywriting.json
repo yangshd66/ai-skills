@@ -1,7 +1,9 @@
 {
   "id": "copywriting",
   "title": "Copywriting",
-  "category": "内容写作",
+  "displayName": "产品文案写作",
+  "category": "文案营销",
+  "subcategory": "文案创作",
   "summary": "围绕读者想解决的问题，写出有事实支撑的产品首页、落地页和按钮文案。",
   "repo": "coreyhaines31/marketingskills",
   "ref": "47035bbd89c1b472dc54c011189d234d68e9c234",

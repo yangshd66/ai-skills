@@ -5,10 +5,12 @@ import { after, before, test } from 'node:test'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 import downloads from '../src/downloads.json' with { type: 'json' }
+import popularity from '../src/popularity.json' with { type: 'json' }
 
-let server, browser
+let server, browser, base
 before(async () => {
   server = await preview({ base: '/ai-skills/', preview: { host: '127.0.0.1', port: 0 } })
+  base = server.resolvedUrls.local[0]
   browser = await chromium.launch({ channel: 'chrome', headless: true })
 })
 after(async () => {
@@ -17,9 +19,16 @@ after(async () => {
 })
 
 async function openSite(t, options = {}) {
-  const page = await browser.newPage(options)
+  const page = await browser.newPage({ ...options, serviceWorkers: 'block' })
   page.setDefaultTimeout(5000)
   const errors = []
+  // A regression in preview mode must never submit votes or visits to the live service.
+  await page.context().route('**/*', (route) => {
+    const url = new URL(route.request().url())
+    if (url.origin === new URL(base).origin || url.protocol === 'data:') return route.continue()
+    errors.push('Unexpected external request: ' + url.origin)
+    return route.abort()
+  })
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('response', (response) => {
     if (response.status() >= 400) errors.push(response.url())
@@ -28,104 +37,165 @@ async function openSite(t, options = {}) {
     await page.close()
     assert.deepEqual(errors, [])
   })
-  await page.goto(server.resolvedUrls.local[0])
+  await page.goto(base)
   await page.getByRole('region', { name: '技能列表' }).waitFor()
   return page
 }
 
-test('精选切换、组合搜索、分类、清空和排序', async (t) => {
-  const page = await openSite(t)
-  const titles = page.locator('.results h2')
-  const all = await titles.allTextContents()
-  assert.equal(all.length, Object.keys(downloads).length)
-  const featured = page.locator('.hero h1')
-  const initial = await featured.innerText()
-  await page.getByRole('button', { name: '下一个精选技能' }).click()
-  assert.notEqual(await featured.innerText(), initial)
+const button = (parent, name) => parent.getByRole('button', { name, exact: true })
+const link = (parent, name) => parent.getByRole('link', { name, exact: true })
+const skillLink = (page, id) => page.locator('.results h2 a[href="#/skill/' + id + '"]')
+const ids = (page) =>
+  page.locator('.results h2 a').evaluateAll((links) => links.map((a) => a.hash.split('/').pop()))
 
-  await page.getByRole('textbox').fill('VERCEL-LABS React-Best-Practices')
-  await page.getByRole('button', { name: '开发工具' }).click()
-  assert.deepEqual(await titles.allTextContents(), ['React Best Practices'])
-  await page.getByRole('button', { name: '测试质量' }).click()
-  await page.getByRole('button', { name: '清除筛选' }).click()
-  assert.deepEqual(await titles.allTextContents(), all)
-  await page.getByRole('button', { name: '列表视图' }).click()
+test('场景推荐、细分任务、组合搜索与列表排序', async (t) => {
+  const page = await openSite(t)
+  const all = await ids(page)
+  assert.deepEqual([...all].sort(), Object.keys(downloads).sort())
+  await button(page, '推荐规则').click()
+  await page.getByRole('dialog', { name: '数据与收录说明' }).waitFor()
+  await button(page, '关闭说明').click()
+  for (const category of ['代码研发', '画图设计', '办公效率', '文案营销', '拍漫剧', '写小说']) {
+    await button(page, category).click()
+    assert.ok(await page.locator('.results .pick[title]').count(), category + ' 应显示推荐依据')
+    const task =
+      category === '拍漫剧'
+        ? ['分镜设计', 'short-drama-storyboard']
+        : category === '写小说'
+          ? ['人物设定', 'character-sim-skill']
+          : null
+    if (task) {
+      await button(page, task[0]).click()
+      assert.deepEqual(await ids(page), [task[1]])
+    }
+  }
+  await page.getByRole('textbox').fill('VERCEL-LABS React 性能')
+  await button(page, '清除筛选').click()
+  assert.deepEqual(await ids(page), all)
+  await page.getByRole('textbox').fill('VERCEL-LABS React 性能')
+  assert.deepEqual(await ids(page), ['vercel-react-best-practices'])
+  await button(page, '清空搜索').click()
+  await button(page, '列表视图').click()
   await page.locator('.results.rows').waitFor()
-  const sort = page.getByRole('combobox')
-  await sort.selectOption('名称排序')
-  assert.deepEqual(
-    await titles.allTextContents(),
-    all.toSorted((a, b) => a.localeCompare(b, 'en')),
-  )
-  await sort.selectOption('最近更新')
-  const dates = await page.locator('.results .extra').allTextContents()
+  await page.getByRole('combobox', { name: '排序方式' }).selectOption('最近更新')
+  const dates = await page.locator('.results time').allTextContents()
   assert.equal(dates.length, all.length)
   assert.deepEqual(dates, dates.toSorted().reverse())
 })
 
-test('收藏刷新后可查，详情页取消收藏后返回空列表', async (t) => {
+test('详情返回时保留细分任务，收藏刷新后可查且可从详情取消', async (t) => {
   const page = await openSite(t)
-  await page.getByRole('button', { name: '收藏 Brainstorming' }).click()
+  await button(page, '写小说').click()
+  await button(page, '大纲规划').click()
+  await button(page, '收藏 长篇大纲与连载').click()
+  await skillLink(page, 'story-long-write').click()
+  await link(page, '返回技能库').click()
+  await skillLink(page, 'story-long-write').waitFor()
+  assert.equal(await button(page, '大纲规划').getAttribute('aria-pressed'), 'true')
   await page.reload()
-  await page.getByRole('link', { name: '我的收藏' }).click()
-  await page.getByRole('heading', { name: '我的收藏 1' }).waitFor()
-  await page.getByRole('link', { name: 'Brainstorming', exact: true }).click()
-  await page.locator('.story').getByRole('button', { name: '取消收藏 Brainstorming' }).click()
-  await page.getByRole('link', { name: '返回我的收藏' }).click()
+  await link(page, '我的收藏').click()
+  await page.getByRole('heading', { level: 1, name: /我的收藏/ }).waitFor()
+  assert.deepEqual(await ids(page), ['story-long-write'])
+  await skillLink(page, 'story-long-write').click()
+  await button(page.locator('.story'), '取消收藏 长篇大纲与连载').click()
+  await link(page, '返回我的收藏').click()
   await page.getByRole('heading', { name: '还没有收藏技能' }).waitFor()
 })
 
-test('阅读讲解、切换安装目录并校验实际下载的 ZIP', async (t) => {
+test('本机预览的点赞和浏览记录可跨刷新排序，取消点赞同步回榜单', async (t) => {
   const page = await openSite(t)
-  await page.getByRole('link', { name: '查看详情' }).click()
-  await page.getByRole('heading', { name: '设计思路' }).waitFor()
-  assert.ok(await page.locator('.step').count())
-  const path = page.getByTitle('复制入口路径')
-  assert.equal(await path.innerText(), '.agents/skills/frontend-design/SKILL.md')
-  await page.getByRole('button', { name: 'Claude Code' }).click()
-  assert.equal(await path.innerText(), '.claude/skills/frontend-design/SKILL.md')
-  const [zip] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByRole('link', { name: /下载 ZIP/ }).click(),
-  ])
-  assert.equal(zip.suggestedFilename(), 'frontend-design.zip')
-  const content = await readFile(await zip.path())
-  assert.equal(createHash('sha256').update(content).digest('hex'), downloads['frontend-design'].sha256)
-  await page.getByRole('link', { name: '安装指南' }).click()
-  await page.getByRole('heading', { name: '安装指南' }).waitFor()
+  await button(page, '点赞 角色对话推演').click()
+  await skillLink(page, 'story-review').click()
+  await link(page, '返回技能库').click()
+  await link(page, '人气排行').click()
+  await page.getByRole('heading', { level: 1, name: /人气排行/ }).waitFor()
+  await page.reload()
+  await page.locator('.results.rows').waitFor()
+  assert.equal((await ids(page))[0], 'character-sim-skill')
+  assert.equal(await page.locator('.results .position').first().innerText(), '01')
+  assert.equal(await page.locator('.results .position').nth(1).innerText(), '—')
+  const liked = button(page, '取消点赞 角色对话推演')
+  assert.equal(await liked.getAttribute('aria-pressed'), 'true')
+  assert.equal((await liked.innerText()).trim(), '1')
+  await button(page, '浏览最多').click()
+  assert.equal((await ids(page))[0], 'story-review')
+  await button(page, '安装最多').click()
+  const installs = (await ids(page)).map((id) => popularity[id]?.installs ?? -1)
+  assert.deepEqual(
+    installs,
+    installs.toSorted((a, b) => b - a),
+  )
+  await button(page, '点赞最多').click()
+  await skillLink(page, 'character-sim-skill').click()
+  await button(page.locator('.story'), '取消点赞 角色对话推演').click()
+  await link(page, '返回人气排行').click()
+  await button(page, '点赞 角色对话推演').waitFor()
+  assert.equal(await page.locator('.results .vote[aria-pressed=true]').count(), 0)
+  assert.equal(await page.locator('.results .position').first().innerText(), '—')
+  await page.reload()
+  assert.equal(await button(page, '点赞 角色对话推演').getAttribute('aria-pressed'), 'false')
 })
 
-test('移动端首页、详情、安装指南无横向溢出', async (t) => {
+async function download(page, name, filename) {
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('link', { name }).click(),
+  ])
+  assert.equal(file.suggestedFilename(), filename)
+  return readFile(await file.path())
+}
+
+test('阅读 Archify 实操表格，核对下载教程原文、安装目录和 ZIP 校验值', async (t) => {
+  const page = await openSite(t)
+  await page.locator('.covers a[href="#/skill/archify"]').click()
+  await page.getByRole('heading', { name: '实操教程' }).waitFor()
+  assert.ok(await page.locator('.markdown table tbody tr').count())
+  assert.ok(await page.locator('.step').count())
+  const guide = await download(page, /下载教程 MD/, 'archify-guide.md')
+  assert.deepEqual(guide, await readFile(new URL('../guides/archify.md', import.meta.url)))
+  const path = page.getByTitle('复制入口路径')
+  assert.equal(await path.innerText(), '.agents/skills/archify/SKILL.md')
+  await button(page, 'Claude Code').click()
+  assert.equal(await path.innerText(), '.claude/skills/archify/SKILL.md')
+  const content = await download(page, /下载 ZIP/, 'archify.zip')
+  assert.equal(createHash('sha256').update(content).digest('hex'), downloads.archify.sha256)
+  await link(page, '安装指南').click()
+  await page.getByRole('heading', { name: '安装指南', level: 1 }).waitFor()
+})
+
+test('文件预览校验后可只读浏览 SKILL.md、脚本和许可', async (t) => {
+  const page = await openSite(t)
+  await skillLink(page, 'brainstorming').click()
+  await button(page, '查看文件').click()
+  const dialog = page.getByRole('dialog')
+  const pre = dialog.locator('pre')
+  await pre.waitFor()
+  assert.match(await pre.innerText(), /name: brainstorming/)
+  await button(dialog, 'scripts/start-server.sh').click()
+  assert.match(await pre.innerText(), /^#!/)
+  await button(dialog, 'upstream/LICENSE').click()
+  assert.match(await pre.innerText(), /MIT License/)
+  await page.keyboard.press('Escape')
+  assert.equal(await dialog.isVisible(), false)
+})
+
+test('移动端首页、排行、含表格的教程和安装指南不产生页面级横向溢出', async (t) => {
   const page = await openSite(t, {
     viewport: { width: 375, height: 812 },
     isMobile: true,
     hasTouch: true,
   })
-  const routes = [
-    ['#/', 'Frontend Design'],
-    ['#/skill/vercel-react-best-practices', 'React Best Practices'],
-    ['#/guide', '安装指南'],
-  ]
-  for (const [hash, name] of routes) {
-    await page.goto(server.resolvedUrls.local[0] + hash)
+  for (const [hash, name] of [
+    ['#/', /全部技能/],
+    ['#/ranking', /人气排行/],
+    ['#/skill/archify', /架构图与流程图/],
+    ['#/skill/vercel-react-best-practices', /React 性能优化/],
+    ['#/guide', /安装指南/],
+  ]) {
+    await page.goto(base + hash)
     await page.getByRole('heading', { level: 1, name }).waitFor()
+    if (hash.startsWith('#/skill/')) await page.locator('.markdown').waitFor()
     await page.evaluate(() => document.fonts.ready)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 375, hash)
   }
-})
-
-test('完整性检查后可只读浏览 SKILL.md、脚本和许可', async (t) => {
-  const page = await openSite(t)
-  await page.getByRole('link', { name: 'Brainstorming', exact: true }).click()
-  await page.getByRole('button', { name: '查看文件' }).click()
-  const dialog = page.getByRole('dialog')
-  const pre = dialog.locator('pre')
-  await pre.waitFor()
-  assert.match(await pre.innerText(), /name: brainstorming/)
-  await dialog.getByRole('button', { name: 'scripts/start-server.sh' }).click()
-  assert.match(await pre.innerText(), /^#!/)
-  await dialog.getByRole('button', { name: 'upstream\/LICENSE' }).click()
-  assert.match(await pre.innerText(), /MIT License/)
-  await page.keyboard.press('Escape')
-  assert.equal(await dialog.isVisible(), false)
 })

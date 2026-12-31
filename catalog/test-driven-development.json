@@ -1,7 +1,9 @@
 {
   "id": "test-driven-development",
   "title": "Test-Driven Development",
-  "category": "测试质量",
+  "displayName": "测试驱动开发",
+  "category": "代码研发",
+  "subcategory": "测试调试",
   "summary": "先写一个能暴露问题的测试，再做最小实现，最后在测试保护下整理代码。",
   "repo": "obra/superpowers",
   "ref": "522986dabe61efd8bee711a6ffe30df679cf6195",

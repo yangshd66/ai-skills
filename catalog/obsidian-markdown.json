@@ -1,7 +1,9 @@
 {
   "id": "obsidian-markdown",
   "title": "Obsidian Markdown",
+  "displayName": "Obsidian 笔记整理",
   "category": "办公效率",
+  "subcategory": "笔记管理",
   "summary": "把会议记录整理成 Obsidian 笔记，用双链关联项目，用提示框突出决定和待办。",
   "repo": "obsidianmd/obsidian-skills",
   "ref": "43d0e1faa2c671b07264cfd5e2406d6f5745eba5",

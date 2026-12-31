@@ -54,7 +54,8 @@ function changes(skill, before, after) {
     [skill.path, 'tree', '技能目录'],
     [skill.licensePath, 'blob', '许可文件'],
   ]
-  if (skill.id === 'canvas-design') paths.push(['THIRD_PARTY_NOTICES.md', 'blob', '第三方声明'])
+  if (['canvas-design', 'xlsx', 'pptx'].includes(skill.id))
+    paths.push(['THIRD_PARTY_NOTICES.md', 'blob', '第三方声明'])
   for (const [path, type, label] of paths) {
     const oldEntry = before.get(path)
     const newEntry = after.get(path)

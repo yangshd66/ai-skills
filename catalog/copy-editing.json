@@ -1,7 +1,9 @@
 {
   "id": "copy-editing",
   "title": "Copy Editing",
-  "category": "内容写作",
+  "displayName": "营销文案精修",
+  "category": "文案营销",
+  "subcategory": "文案润色",
   "summary": "逐句精修已有文案，删掉空话、找出缺少证据的承诺，保留作者原有的语气。",
   "repo": "coreyhaines31/marketingskills",
   "ref": "47035bbd89c1b472dc54c011189d234d68e9c234",

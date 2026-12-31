@@ -91,13 +91,13 @@ async function show() {
   overflow: hidden;
 }
 dialog {
-  background: #191a23;
-  border: 1px solid #424050;
+  background: #fff;
+  border: 1px solid #d9e1eb;
   padding: 0;
   width: min(1020px, 94vw);
   max-width: 96vw;
   border-radius: 16px;
-  color: white;
+  color: #15223b;
 }
 dialog::backdrop {
   background: #040409bd;
@@ -125,7 +125,7 @@ header button {
   display: grid;
   grid-template-columns: minmax(160px, 28%) minmax(0, 1fr);
   height: min(65dvh, 680px);
-  background: #101118;
+  background: #f8fafd;
 }
 .files,
 pre {
@@ -134,7 +134,7 @@ pre {
 }
 .files {
   padding: 13px;
-  background: #15161f;
+  background: #eef3f9;
 }
 .files button {
   padding: 9px 12px;
@@ -143,17 +143,17 @@ pre {
   width: 100%;
   text-align: left;
   font-size: 13px;
-  color: #b7b7c7;
+  color: #455972;
   overflow-wrap: anywhere;
 }
 .files button:hover,
 header button:hover {
-  background: #252633;
-  color: white;
+  background: #dde6f3;
+  color: #15223b;
 }
 .files button[aria-pressed='true'] {
-  color: #d0bbff;
-  background: #352855;
+  color: #194e9b;
+  background: #d8e8ff;
 }
 select {
   display: none;
@@ -166,7 +166,7 @@ pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   padding: 20px 26px;
-  color: #dad8e7;
+  color: #24324a;
   margin: 0;
 }
 pre:focus-visible {
@@ -176,7 +176,7 @@ footer {
   margin: 0;
   padding: 11px 21px;
   font-size: 13px;
-  color: #b9bad0;
+  color: #596c88;
 }
 @media (max-width: 660px) {
   .browser {
@@ -192,8 +192,8 @@ footer {
     padding: 8px;
     font-size: 14px;
     border-radius: 7px;
-    background: #292b36;
-    color: white;
+    background: #e7edf7;
+    color: #15223b;
   }
   pre {
     font-size: 12px;

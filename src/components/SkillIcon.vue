@@ -2,38 +2,23 @@
 import type { Skill } from '../catalog'
 defineProps<{ skill: Skill }>()
 </script>
-
 <template>
-  <span
-    v-if="skill.tile !== undefined"
-    class="skill-icon tile"
-    aria-hidden="true"
-    :style="{
-      backgroundPosition:
-        ((skill.tile % 4) * 100) / 3 + '% ' + (Math.floor(skill.tile / 4) * 100) / 3 + '%',
-    }"
-  ></span>
-  <span v-else class="skill-icon fallback" aria-hidden="true"><img src="/cat.svg" alt="" /></span>
+  <span class="skill-icon" aria-hidden="true" :style="{ color: skill.color }">
+    <component :is="skill.icon" :stroke-width="1.85" />
+  </span>
 </template>
-
 <style scoped>
 .skill-icon {
   display: grid;
   place-items: center;
-  width: var(--icon-size, 56px);
-  aspect-ratio: 1;
   flex: none;
-  border-radius: 13px;
-  box-shadow: inset 0 0 0 1px #ffffff14;
+  width: var(--icon-size, 46px);
+  aspect-ratio: 1;
+  border-radius: 11px;
+  background: color-mix(in srgb, currentColor 10%, white);
 }
-.tile {
-  background-image: url('/art/items.webp');
-  background-size: 400% 400%;
-}
-.fallback {
-  background: linear-gradient(140deg, #473474, #232043);
-}
-.fallback img {
-  width: 70%;
+.skill-icon svg {
+  width: 55%;
+  height: 55%;
 }
 </style>

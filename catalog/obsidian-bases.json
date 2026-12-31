@@ -1,7 +1,9 @@
 {
   "id": "obsidian-bases",
   "title": "Obsidian Bases",
-  "category": "数据分析",
+  "displayName": "笔记数据库",
+  "category": "办公效率",
+  "subcategory": "笔记管理",
   "summary": "按笔记属性生成动态表格和卡片，筛选阅读清单、汇总任务进度、计算到期天数。",
   "repo": "obsidianmd/obsidian-skills",
   "ref": "43d0e1faa2c671b07264cfd5e2406d6f5745eba5",

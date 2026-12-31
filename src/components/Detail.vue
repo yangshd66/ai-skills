@@ -1,46 +1,64 @@
 <script setup lang="ts">
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  BookOpen,
-  CircleAlert,
-  Copy,
-  Download,
-  Lightbulb,
-  Link2,
-  MessageSquareText,
-  Wrench,
-} from '@lucide/vue'
-import { repository, type Skill } from '../catalog'
+import { computed, defineAsyncComponent } from 'vue'
+import { ArrowLeft, ArrowUpRight, BookOpen, CircleAlert, Copy, Download, Link2, Eye } from '@lucide/vue'
+import { repository, skills, compact, type Skill } from '../catalog'
+import { recommendations, state, stats } from '../feedback'
 import SkillIcon from './SkillIcon.vue'
 import GitMark from './GitMark.vue'
 import SaveButton from './SaveButton.vue'
 import InstallGuide from './InstallGuide.vue'
 import PackagePreview from './PackagePreview.vue'
-defineProps<{ skill: Skill; saved: boolean; back: string }>()
-defineEmits<{ copy: [text: string]; toggle: [] }>()
-const link = () => window.location.href
+import Vote from './Vote.vue'
+const GuideText = defineAsyncComponent(() => import('./GuideText.vue'))
+const props = defineProps<{ skill: Skill; saved: boolean; back: string }>()
+defineEmits<{ copy: [text: string]; toggle: []; like: [id: string] }>()
+const link = () => location.href
+const related = computed(() =>
+  skills
+    .filter((other) => other.id !== props.skill.id && other.category === props.skill.category)
+    .slice(0, 4),
+)
+const video: Record<string, string> = {
+  archify: '7717668068687613203',
+  'frontend-design': '7685933146033982747',
+  'story-long-write': '7723209427272109327',
+  'canvas-design': '7714285632462589257',
+  'skill-creator': '7613815070137695985',
+  brainstorming: '7633032163209879012',
+  'obsidian-markdown': '7712990219359882522',
+  'obsidian-bases': '7685395117322095924',
+  'json-canvas': '7685395117322095924',
+}
 </script>
 
 <template>
-  <div class="reading" :style="{ '--accent': skill.color }">
+  <div class="reading">
     <a class="back" :href="back"
-      ><ArrowLeft :size="17" />返回{{ back === '#/favorites' ? '我的收藏' : '技能库' }}</a
+      ><ArrowLeft :size="17" />返回{{
+        back === '#/favorites' ? '我的收藏' : back === '#/ranking' ? '人气排行' : '技能库'
+      }}</a
     >
     <div class="detail-layout">
       <article class="story">
         <div class="identity">
           <SkillIcon :skill="skill" />
           <div>
-            <h1>{{ skill.title }}</h1>
-            <a class="source" :href="skill.src" target="_blank" rel="noopener"
-              ><GitMark />{{ skill.repo }}<ArrowUpRight :size="14"
-            /></a>
+            <h1>
+              {{ skill.displayName }}
+              <span
+                v-if="recommendations.has(skill.id)"
+                :title="recommendations.get(skill.id)"
+                class="pick"
+                >推荐</span
+              >
+            </h1>
+            <div class="subhead">
+              {{ skill.title }}<span>·</span>{{ skill.category }} / {{ skill.subcategory
+              }}<span class="metric"
+                ><Eye />{{ state === 'ready' ? compact(stats[skill.id].views) : '–' }}</span
+              >
+            </div>
           </div>
-        </div>
-        <div class="labels">
-          <span class="tag">{{ skill.category }}</span
-          ><span class="extra" v-for="tag in skill.tags" :key="tag">{{ tag }}</span>
         </div>
         <p class="lead">{{ skill.intro }}</p>
         <div class="actions">
@@ -48,7 +66,8 @@ const link = () => window.location.href
             ><Download :size="17" />下载 ZIP <span>{{ skill.prettySize }}</span></a
           >
           <PackagePreview :skill="skill" />
-          <SaveButton full :saved="saved" :title="skill.title" @toggle="$emit('toggle')" />
+          <Vote :skill="skill" full @like="$emit('like', skill.id)" />
+          <SaveButton full :saved="saved" :title="skill.displayName" @toggle="$emit('toggle')" />
           <button
             class="btn secondary share"
             title="复制详情链接"
@@ -60,17 +79,15 @@ const link = () => window.location.href
         </div>
         <section>
           <h2>
-            <MessageSquareText />使用示例<button
-              class="copy text-link"
-              @click="$emit('copy', skill.example)"
-            >
+            使用示例<button class="copy text-link" @click="$emit('copy', skill.example)">
               <Copy :size="15" />复制提示词
             </button>
           </h2>
           <blockquote>{{ skill.example }}</blockquote>
         </section>
+        <GuideText :id="skill.id" />
         <section>
-          <h2><Lightbulb />设计思路</h2>
+          <h2>设计思路</h2>
           <div class="step" v-for="(step, idx) in skill.steps" :key="step.title">
             <h3>
               <span>0{{ idx + 1 }}</span
@@ -80,7 +97,7 @@ const link = () => window.location.href
           </div>
         </section>
         <section>
-          <h2><Wrench />维护与改进</h2>
+          <h2>维护与改进</h2>
           <ul>
             <li v-for="tip in skill.maintenance" :key="tip">{{ tip }}</li>
           </ul>
@@ -89,24 +106,45 @@ const link = () => window.location.href
             :href="repository + '/issues/new?title=' + encodeURIComponent('[' + skill.id + '] ')"
             target="_blank"
             rel="noopener"
-            >反馈问题或建议 <ArrowUpRight :size="15"
+            >反馈问题或建议<ArrowUpRight :size="15"
           /></a>
         </section>
       </article>
       <aside>
         <section>
-          <h2><CircleAlert />使用前须知</h2>
-          <ul>
-            <li v-for="item in skill.requirements" :key="item">{{ item }}</li>
-          </ul>
-        </section>
-        <section>
-          <h2><BookOpen />安装到项目</h2>
-          <InstallGuide :id="skill.id" @copy="$emit('copy', $event)" />
-        </section>
-        <section>
-          <h2><GitMark />来源与版本</h2>
+          <h2><GitMark />来源与数据</h2>
+          <a class="source-link" :href="skill.src" target="_blank" rel="noopener"
+            >{{ skill.repo }}<ArrowUpRight :size="15"
+          /></a>
           <dl>
+            <dt v-if="skill.metrics.installs">skills.sh 安装量</dt>
+            <dd v-if="skill.metrics.installs">
+              <a :href="skill.metrics.page" target="_blank" rel="noopener"
+                >约 {{ compact(skill.metrics.installs) }}<ArrowUpRight :size="14"
+              /></a>
+            </dd>
+            <dt v-if="skill.metrics.stars">仓库 Star</dt>
+            <dd v-if="skill.metrics.stars">
+              <a :href="'https://github.com/' + skill.repo" target="_blank" rel="noopener"
+                >{{ skill.metrics.stars.toLocaleString() }}<ArrowUpRight :size="14"
+              /></a>
+            </dd>
+            <template
+              v-if="
+                skill.metrics.installsDate &&
+                skill.metrics.starsDate &&
+                skill.metrics.installsDate !== skill.metrics.starsDate
+              "
+            >
+              <dt>安装量采集</dt>
+              <dd>{{ skill.metrics.installsDate }}</dd>
+              <dt>Star 采集</dt>
+              <dd>{{ skill.metrics.starsDate }}</dd>
+            </template>
+            <template v-else-if="skill.metrics.starsDate || skill.metrics.installsDate"
+              ><dt>统计日期</dt>
+              <dd>{{ skill.metrics.starsDate || skill.metrics.installsDate }}</dd></template
+            >
             <dt>上游更新</dt>
             <dd>{{ skill.updated }}</dd>
             <dt>收录版本</dt>
@@ -123,10 +161,35 @@ const link = () => window.location.href
             </dd>
             <dt>文件数量</dt>
             <dd>{{ skill.files }}</dd>
+            <dt v-if="video[skill.id]">相关介绍</dt>
+            <dd v-if="video[skill.id]">
+              <a
+                :href="'https://www.douyin.com/video/' + video[skill.id]"
+                target="_blank"
+                rel="noopener"
+                >抖音视频<ArrowUpRight :size="14"
+              /></a>
+            </dd>
           </dl>
           <button class="snippet" @click="$emit('copy', skill.sha256)" :title="skill.sha256">
             <code>SHA-256 · {{ skill.sha256.slice(0, 14) }}…</code><Copy :size="15" />
           </button>
+        </section>
+        <section>
+          <h2><CircleAlert />使用前须知</h2>
+          <ul>
+            <li v-for="item in skill.requirements" :key="item">{{ item }}</li>
+          </ul>
+        </section>
+        <section>
+          <h2><BookOpen />安装到项目</h2>
+          <InstallGuide :id="skill.id" @copy="$emit('copy', $event)" />
+        </section>
+        <section v-if="related.length">
+          <h2>相关技能</h2>
+          <a class="related" v-for="s in related" :key="s.id" :href="s.url"
+            ><SkillIcon :skill="s" />{{ s.displayName }}</a
+          >
         </section>
       </aside>
     </div>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watchEffect } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue'
 import { ArrowLeft, ArrowUpRight, Search, X } from '@lucide/vue'
+import { refresh, vote, recordView } from './feedback'
 import { repository, skills, submitUrl } from './catalog'
 import Directory from './components/Directory.vue'
 import Detail from './components/Detail.vue'
@@ -20,7 +21,7 @@ const saved = ref(bookmarks())
 const query = ref('')
 const route = ref(location.hash || '#/')
 const back = ref('#/')
-const showingList = computed(() => ['#/', '#/favorites'].includes(route.value))
+const showingList = computed(() => ['#/', '#/favorites', '#/ranking'].includes(route.value))
 const skill = computed(() => skills.find((s) => s.url === route.value))
 const guide = computed(() => route.value === '#/guide')
 const directory = ref<InstanceType<typeof Directory>>()
@@ -31,6 +32,10 @@ function notify(text: string) {
   clearTimeout(timer)
   toast.value = text
   timer = setTimeout(() => (toast.value = ''), 2200)
+}
+async function like(id: string) {
+  const result = await vote(id)
+  if (result) notify(result)
 }
 function toggle(id: string) {
   const remove = saved.value.includes(id)
@@ -97,20 +102,36 @@ function shortcut(e: KeyboardEvent) {
 function syncBookmarks(e: StorageEvent) {
   if (e.key === key || e.key === null) saved.value = bookmarks()
 }
+watch(
+  skill,
+  (s) => {
+    if (s) void recordView(s.id)
+  },
+  { immediate: true },
+)
 watchEffect(() => {
   const name =
     skill.value?.title ||
-    (guide.value ? '安装指南' : route.value === '#/favorites' ? '我的收藏' : '发现实用的 AI 技能')
+    (route.value === '#/ranking'
+      ? '人气排行'
+      : guide.value
+        ? '安装指南'
+        : route.value === '#/favorites'
+          ? '我的收藏'
+          : '发现实用的 AI 技能')
   document.title = name + ' · AI Skills'
 })
 onMounted(() => {
   history.scrollRestoration = 'manual'
+  void refresh()
+  window.addEventListener('focus', refresh)
   window.addEventListener('hashchange', navigate)
   window.addEventListener('keydown', shortcut)
   window.addEventListener('storage', syncBookmarks)
 })
 onUnmounted(() => {
   clearTimeout(timer)
+  window.removeEventListener('focus', refresh)
   window.removeEventListener('hashchange', navigate)
   window.removeEventListener('keydown', shortcut)
   window.removeEventListener('storage', syncBookmarks)
@@ -121,10 +142,11 @@ onUnmounted(() => {
   <header class="top">
     <div class="wrap nav-wrap">
       <a href="#/" class="brand" @click="home"
-        ><img src="/cat.svg" alt="" width="38" height="34" />AI Skills</a
+        ><img src="/mark.svg" alt="" width="38" height="34" />AI Skills</a
       >
       <nav aria-label="主导航">
-        <a href="#/" :aria-current="route === '#/' ? 'page' : undefined" @click="home">发现技能</a>
+        <a href="#/" :aria-current="route === '#/' ? 'page' : undefined" @click="home">技能库</a>
+        <a href="#/ranking" :aria-current="route === '#/ranking' ? 'page' : undefined">人气排行</a>
         <a href="#/favorites" :aria-current="route === '#/favorites' ? 'page' : undefined">我的收藏</a>
         <a href="#/guide" :aria-current="guide ? 'page' : undefined">安装指南</a>
       </nav>
@@ -132,7 +154,7 @@ onUnmounted(() => {
         <Search :size="18" />
         <input
           ref="search"
-          placeholder="搜索技能、作者、标签…"
+          placeholder="搜索技能、作者或使用场景"
           aria-label="搜索技能、作者、标签"
           :value="showingList ? query : ''"
           @input="onSearch"
@@ -143,8 +165,13 @@ onUnmounted(() => {
         </button>
         <kbd v-else>/</kbd>
       </label>
-      <a class="github" :href="repository" aria-label="GitHub 仓库" target="_blank" rel="noopener"
-        ><GitMark /><span>GitHub</span><ArrowUpRight :size="15"
+      <a
+        class="github"
+        :href="repository"
+        aria-label="去 GitHub 为项目点 Star"
+        target="_blank"
+        rel="noopener"
+        ><GitMark /><span>GitHub Star</span><ArrowUpRight :size="15"
       /></a>
     </div>
   </header>
@@ -153,6 +180,9 @@ onUnmounted(() => {
       <Directory
         ref="directory"
         :query="query"
+        :ranking="route === '#/ranking'"
+        @like="like"
+        @search="query = $event"
         :saved="saved"
         :favorites="route === '#/favorites'"
         @toggle="toggle"
@@ -166,6 +196,7 @@ onUnmounted(() => {
       :saved="saved.includes(skill.id)"
       :back="back"
       @toggle="toggle(skill.id)"
+      @like="like"
       @copy="copy"
     />
     <div v-else-if="guide" class="reading guide">

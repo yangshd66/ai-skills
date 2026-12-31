@@ -1,122 +1,314 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import {
-  ArrowDownWideNarrow,
+  Bookmark,
+  ChartNoAxesColumn,
   ChevronDown,
+  CircleHelp,
   Download,
+  Eye,
+  FolderPlus,
   LayoutGrid,
   List,
   SearchX,
-  Bookmark,
+  X,
+  PackageOpen,
+  Star,
 } from '@lucide/vue'
-import { categories, skills, type Category } from '../catalog'
+import {
+  categories,
+  categoryNames,
+  skills,
+  compact,
+  submitUrl,
+  type Category,
+  type Skill,
+} from '../catalog'
+import { state, stats, recommendations, preview, refresh } from '../feedback'
 import GitMark from './GitMark.vue'
+import Vote from './Vote.vue'
 import SaveButton from './SaveButton.vue'
 import SkillIcon from './SkillIcon.vue'
 import Spotlight from './Spotlight.vue'
-
-const props = defineProps<{ saved: string[]; favorites: boolean; query: string }>()
-const emit = defineEmits<{ toggle: [id: string]; clear: [] }>()
-const category = ref<Category>('全部技能')
-const sort = ref('推荐排序')
+const props = defineProps<{ saved: string[]; favorites: boolean; ranking: boolean; query: string }>()
+const emit = defineEmits<{
+  toggle: [id: string]
+  clear: []
+  like: [id: string]
+  search: [word: string]
+}>()
+const category = ref<Category | ''>('')
+const stage = ref('')
+const sort = ref('综合推荐')
 const list = ref(false)
+const rules = ref<HTMLDialogElement>()
+const tags = ['大纲', '分镜', 'React', '架构图', 'PPT', '调试', 'Obsidian']
 const terms = computed(() => props.query.toLowerCase().trim().split(/\s+/).filter(Boolean))
-const results = computed(() => {
-  const rows = skills.filter(
+const base = computed(() =>
+  skills.filter(
     (s) =>
       (!props.favorites || props.saved.includes(s.id)) &&
-      (category.value === '全部技能' || category.value === s.category) &&
       terms.value.every((word) => s.search.includes(word)),
+  ),
+)
+const count = (name: Category) => base.value.filter((s) => s.category === name).length
+const stages = computed(() =>
+  category.value
+    ? categories[category.value].stages.filter((sub) =>
+        skills.some((s) => s.category === category.value && s.subcategory === sub),
+      )
+    : [],
+)
+const results = computed(() => {
+  const rows = base.value.filter(
+    (s) =>
+      (!category.value || s.category === category.value) &&
+      (!stage.value || stage.value === s.subcategory),
   )
-  if (sort.value === '最近更新') rows.sort((a, b) => b.updated.localeCompare(a.updated))
-  if (sort.value === '名称排序') rows.sort((a, b) => a.title.localeCompare(b.title, 'en'))
+  const option = sort.value
+  if (option === '最近更新') rows.sort((a, b) => b.updated.localeCompare(a.updated))
+  if (option === '名称排序') rows.sort((a, b) => a.displayName.localeCompare(b.displayName, 'zh-CN'))
+  if (option === '点赞最多')
+    rows.sort((a, b) => stats[b.id].likes - stats[a.id].likes || stats[b.id].views - stats[a.id].views)
+  if (option === '浏览最多')
+    rows.sort((a, b) => stats[b.id].views - stats[a.id].views || stats[b.id].likes - stats[a.id].likes)
+  if (option === '安装最多')
+    rows.sort((a, b) => (b.metrics.installs ?? -1) - (a.metrics.installs ?? -1))
+  if (option === '综合推荐' && category.value)
+    rows.sort(
+      (a, b) => Number(recommendations.value.has(b.id)) - Number(recommendations.value.has(a.id)),
+    )
   return rows
 })
+watch(
+  () => props.ranking,
+  (v) => {
+    sort.value = v ? '点赞最多' : '综合推荐'
+    list.value = v
+  },
+  { immediate: true },
+)
+function pick(name: Category | '') {
+  category.value = name
+  stage.value = ''
+  window.scrollTo(0, 0)
+}
+function byTag(tag: string) {
+  pick('')
+  emit('search', tag)
+}
+function rankValue(s: Skill) {
+  if (sort.value === '安装最多') return s.metrics.installs || 0
+  if (state.value !== 'ready') return 0
+  return sort.value === '点赞最多' ? stats[s.id].likes : stats[s.id].views
+}
+const rankNote = computed(() => {
+  if (state.value === 'ready' && results.value.length && !rankValue(results.value[0])) {
+    if (sort.value === '点赞最多') return '还没有点赞，点击技能旁的赞即可参与排名'
+    if (sort.value === '浏览最多') return '还没有浏览记录，打开技能详情可参与统计'
+  }
+  return '按站内点赞、浏览或 skills.sh 安装量查看排名'
+})
 function reset() {
-  category.value = '全部技能'
+  pick('')
   emit('clear')
 }
 defineExpose({ reset })
+const heading = computed(() =>
+  props.favorites
+    ? '我的收藏'
+    : props.ranking
+      ? '人气排行'
+      : terms.value.length
+        ? '搜索结果'
+        : category.value || '全部技能',
+)
 </script>
 
 <template>
-  <Spotlight v-if="!favorites && !terms.length" />
-  <div v-else class="page-heading">
-    <h1>
-      {{ favorites ? '我的收藏' : '搜索结果' }} <span>{{ results.length }}</span>
-    </h1>
-    <p v-if="favorites">收藏保存在当前浏览器中。</p>
-  </div>
-  <div class="toolbar">
-    <div class="categories" aria-label="技能分类" role="group">
-      <button
-        v-for="(item, name) in categories"
-        :key="name"
-        class="chip"
-        :aria-pressed="category === name"
-        @click="category = name"
-      >
-        <component :is="item.icon" :size="16" />{{ name }}
-      </button>
-    </div>
-    <div class="tools">
-      <label class="order">
-        <ArrowDownWideNarrow :size="17" />
-        {{ sort }}<ChevronDown :size="14" />
-        <select v-model="sort" aria-label="排序方式">
-          <option>推荐排序</option>
-          <option>最近更新</option>
-          <option>名称排序</option>
-        </select>
-      </label>
-      <div class="view-mode">
-        <button aria-label="网格视图" :aria-pressed="!list" @click="list = false">
-          <LayoutGrid :size="17" />
+  <div class="catalog">
+    <aside class="sidebar">
+      <h2>使用场景</h2>
+      <div class="groups" aria-label="按用途浏览" role="group">
+        <button :aria-pressed="category === ''" aria-label="全部技能" @click="pick('')">
+          <LayoutGrid />全部<i class="label-suffix">技能</i><span>{{ base.length }}</span>
         </button>
-        <button aria-label="列表视图" :aria-pressed="list" @click="list = true">
-          <List :size="19" />
+        <button
+          v-for="name of categoryNames"
+          :key="name"
+          :aria-label="name"
+          :aria-pressed="category === name"
+          @click="pick(name)"
+        >
+          <component :is="categories[name].icon" />{{ name }}<span>{{ count(name) }}</span>
         </button>
       </div>
-    </div>
-  </div>
-  <section v-if="results.length" class="results" :class="{ rows: list }" aria-label="技能列表">
-    <article v-for="s in results" :key="s.id" class="card" :style="{ '--accent': s.color }">
-      <div class="identity">
-        <SkillIcon :skill="s" />
+      <section class="tag-index">
+        <h2>常用标签</h2>
         <div>
-          <h2>
-            <a :href="s.url">{{ s.title }}</a>
-          </h2>
-          <span class="source"><GitMark />{{ s.repo }}</span>
+          <button v-for="tag in tags" :key="tag" @click="byTag(tag)">{{ tag }}</button>
+        </div>
+      </section>
+      <section class="side-links">
+        <a :href="submitUrl" target="_blank" rel="noopener"><FolderPlus :size="17" />提交技能</a>
+        <button @click="rules?.showModal()"><CircleHelp :size="17" />数据与收录说明</button>
+      </section>
+    </aside>
+    <div class="workspace">
+      <Spotlight
+        v-if="!favorites && !ranking && !terms.length && !category"
+        @rules="rules?.showModal()"
+      />
+      <div class="section-head directory-heading">
+        <h1>
+          {{ heading }}<span class="total">{{ results.length }}</span>
+        </h1>
+        <div class="tools">
+          <label v-if="!ranking" class="order"
+            ><ChartNoAxesColumn :size="16" />{{ sort }}<ChevronDown :size="15" />
+            <select v-model="sort" aria-label="排序方式">
+              <option>综合推荐</option>
+              <option>点赞最多</option>
+              <option>浏览最多</option>
+              <option>安装最多</option>
+              <option>最近更新</option>
+              <option>名称排序</option>
+            </select>
+          </label>
+          <div class="view-mode">
+            <button aria-label="网格视图" :aria-pressed="!list" @click="list = false">
+              <LayoutGrid :size="17" />
+            </button>
+            <button aria-label="列表视图" :aria-pressed="list" @click="list = true">
+              <List :size="19" />
+            </button>
+          </div>
         </div>
       </div>
-      <SaveButton :saved="saved.includes(s.id)" :title="s.title" @toggle="emit('toggle', s.id)" />
-      <p class="summary">{{ s.summary }}</p>
-      <div class="card-bottom">
-        <span class="tag">{{ s.category }}</span>
-        <span class="extra" v-if="sort === '最近更新'">{{ s.updated }}</span>
-        <span class="extra" v-else>{{ s.tags[0] }}</span>
-        <a
-          class="download"
-          :href="s.zip"
-          :download="s.id + '.zip'"
-          :aria-label="'下载 ' + s.title"
-          :title="'下载 ZIP · ' + s.prettySize"
-          ><Download :size="16" />下载</a
+      <p class="hint" v-if="favorites">收藏保存在当前浏览器中。</p>
+      <div v-if="ranking" class="rank-info">
+        <div><ChartNoAxesColumn :size="17" />{{ rankNote }}</div>
+        <button
+          v-for="label in ['点赞最多', '浏览最多', '安装最多']"
+          :key="label"
+          :aria-pressed="sort === label"
+          @click="sort = label"
         >
+          {{ label }}
+        </button>
       </div>
-    </article>
-  </section>
-  <section class="empty" v-else-if="favorites && !saved.length">
-    <Bookmark :size="34" />
-    <h2>还没有收藏技能</h2>
-    <p>点击技能卡片右上角的书签，就能在这里找到它。</p>
-    <a href="#/" class="btn primary">发现技能</a>
-  </section>
-  <section v-else class="empty">
-    <SearchX :size="34" />
-    <h2>没有找到匹配的技能</h2>
-    <p>试试其他关键词，或查看全部分类。</p>
-    <button class="btn secondary" @click="reset">清除筛选</button>
-  </section>
+      <div v-if="category" class="subcategories" aria-label="细分任务" role="group">
+        <button :aria-pressed="!stage" @click="stage = ''">全部</button>
+        <button v-for="part in stages" :aria-pressed="part === stage" :key="part" @click="stage = part">
+          {{ part }}
+        </button>
+      </div>
+      <p v-if="state === 'error'" class="hint">
+        站内人气统计暂时无法连接。<button class="text-link" @click="refresh">重试</button>
+      </p>
+      <p v-else-if="preview && ranking" class="hint">
+        本地预览的浏览与点赞仅保存在此浏览器，不计入线上排名。
+      </p>
+      <section v-if="results.length" class="results" :class="{ rows: list }" aria-label="技能列表">
+        <article class="card" v-for="(s, idx) of results" :key="s.id">
+          <span v-if="ranking" class="position" :class="{ ranked: rankValue(s) }">{{
+            rankValue(s) ? String(idx + 1).padStart(2, '0') : '—'
+          }}</span>
+          <div class="identity">
+            <SkillIcon :skill="s" />
+            <div>
+              <h2>
+                <a :href="s.url">{{ s.id === 'archify' ? 'Archify' : s.displayName }}</a><span
+                  v-if="recommendations.has(s.id)"
+                  class="pick"
+                  :title="recommendations.get(s.id)"
+                  >推荐</span
+                >
+              </h2>
+              <span class="source"><GitMark />{{ s.repo }}</span>
+            </div>
+          </div>
+          <SaveButton
+            :title="s.displayName"
+            :saved="saved.includes(s.id)"
+            @toggle="emit('toggle', s.id)"
+          />
+          <p class="summary">{{ s.summary }}</p>
+          <div class="traits">
+            <span>{{ s.category }}</span><span>{{ s.subcategory }}</span>
+            <time v-if="sort === '最近更新'">{{ s.updated }}</time>
+          </div>
+          <div class="card-bottom">
+            <span
+              v-if="s.metrics.installs"
+              class="metric"
+              :title="
+                'skills.sh 累计安装量约 ' +
+                s.metrics.installs.toLocaleString() +
+                ' · ' +
+                s.metrics.installsDate
+              "
+              ><PackageOpen />{{ compact(s.metrics.installs) }} 安装</span
+            >
+            <span
+              v-else-if="s.metrics.stars && sort !== '安装最多'"
+              class="metric"
+              :title="'上游 GitHub 仓库 Star · ' + s.metrics.starsDate"
+              ><Star />{{ compact(s.metrics.stars) }} 星</span
+            >
+            <span class="metric" v-else>暂无统计</span>
+            <span class="metric" title="站内浏览量，按浏览器每日去重"
+              ><Eye />{{ state === 'ready' ? compact(stats[s.id].views) : '–' }}</span
+            >
+            <Vote :skill="s" @like="emit('like', $event)" />
+            <a
+              class="download"
+              :href="s.zip"
+              :download="s.id + '.zip'"
+              :aria-label="'下载 ' + s.displayName"
+              :title="'下载 ZIP · ' + s.prettySize"
+              ><Download :size="15" />下载</a
+            >
+          </div>
+        </article>
+      </section>
+      <section v-else-if="favorites && !saved.length" class="empty">
+        <Bookmark :size="32" />
+        <h2>还没有收藏技能</h2>
+        <p>点击技能右上角的书签，下次就能在这里找到它。</p>
+        <a href="#/" class="btn primary">浏览技能库</a>
+      </section>
+      <section v-else class="empty">
+        <SearchX :size="34" />
+        <h2>没有匹配的技能</h2>
+        <p>可以换个关键词，或试试其他分类。</p>
+        <button class="btn secondary" @click="reset">清除筛选</button>
+      </section>
+    </div>
+    <dialog class="rules" ref="rules" aria-label="数据与收录说明" @click.self="rules?.close()">
+      <article>
+        <h2>
+          数据与收录说明<button aria-label="关闭说明" @click="rules?.close()"><X :size="20" /></button>
+        </h2>
+        <h3>推荐标记</h3>
+        <p>
+          每个场景优先标记公开安装量最高的技能。没有可核实安装量时由编辑选取。站内浏览至少 10
+          次、点赞至少 3 个的技能，也可按浏览数加三倍点赞数选出该场景人气推荐。
+        </p>
+        <h3>安装、星标与站内人气</h3>
+        <p>
+          安装量是 skills.sh 的累计安装估计，星标属于整个 GitHub
+          仓库。详情页给出来源和采集日期。两者都不计入站内点赞和浏览。
+        </p>
+        <p>
+          每个浏览器对同一技能可以点一个赞，随时可取消。打开详情按北京时间每日计一次浏览。统计服务按技能保存随机浏览器标识的散列和计数，不要求登录。清除浏览器数据会重置标识和收藏。
+        </p>
+        <h3>收录与下载</h3>
+        <p>
+          我们核对原始仓库、授权、版本与
+          SHA-256。教程展示使用方法，示例不代表实测效果。启用前请审阅文件、依赖和权限。
+        </p>
+      </article>
+    </dialog>
+  </div>
 </template>

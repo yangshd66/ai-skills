@@ -1,7 +1,9 @@
 {
   "id": "json-canvas",
   "title": "JSON Canvas",
-  "category": "设计创意",
+  "displayName": "知识画布编排",
+  "category": "画图设计",
+  "subcategory": "知识画布",
   "summary": "把流程、笔记和网页排成一张画布，在 Obsidian 里继续分组、连线和调整布局。",
   "repo": "obsidianmd/obsidian-skills",
   "ref": "43d0e1faa2c671b07264cfd5e2406d6f5745eba5",

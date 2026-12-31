@@ -1,7 +1,9 @@
 {
   "id": "vercel-react-best-practices",
   "title": "React Best Practices",
-  "category": "开发工具",
+  "displayName": "React 性能优化",
+  "category": "代码研发",
+  "subcategory": "前端开发",
   "summary": "审查 React 与 Next.js 页面，按影响排查串行请求、首屏包体和重复渲染。",
   "repo": "vercel-labs/agent-skills",
   "ref": "18e8440f8e9eebe072fe1617bf19af957e942a97",

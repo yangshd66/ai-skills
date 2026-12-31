@@ -1,7 +1,9 @@
 {
   "id": "brainstorming",
   "title": "Brainstorming",
-  "category": "设计创意",
+  "displayName": "需求分析与方案设计",
+  "category": "代码研发",
+  "subcategory": "需求与规划",
   "summary": "用一轮轮有针对性的提问澄清需求，比较可行方案，写出能交给开发者的设计稿。",
   "repo": "obra/superpowers",
   "ref": "522986dabe61efd8bee711a6ffe30df679cf6195",

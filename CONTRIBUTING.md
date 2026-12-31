@@ -4,18 +4,18 @@
 
 ## 新增收录
 
-在项目根目录使用 Node.js 22.12 及以上版本，首次运行 `npm ci`。打包需要 `curl`，浏览器测试需要本机安装 Google Chrome。
+在项目根目录使用 Node.js 22.13 及以上版本，首次运行 `npm ci`。打包需要 `curl`，浏览器测试需要本机安装 Google Chrome。
 
 1. **检查来源。** 在上游 GitHub 仓库选定一个提交，逐项阅读该版本的 `SKILL.md`、脚本和引用文件。核对是否依赖目录外的资源、远程下载、命令行工具、凭据或付费服务，标出会读取、写入或发送哪些数据。不要直接运行未审查的脚本。
 2. **核实许可。** 当前打包器支持 MIT 和 Apache-2.0。确认许可覆盖所选目录，保留原始许可、版权声明、NOTICE 和字体等素材的独立授权。若声明分散在目录外，在 [打包脚本](scripts/packages.mjs) 中补齐对应文件。授权范围不明时先留在 Issue 中讨论。
-3. **写中文讲解。** 参照 [Frontend Design](catalog/frontend-design.json) 新建 `catalog/<id>.json`，每个技能一份。站点自动收录，首页精选、图标和推荐顺序可在 [src/catalog.ts](src/catalog.ts) 配置。
+3. **写中文讲解。** 参照 [Frontend Design](catalog/frontend-design.json) 新建 `catalog/<id>.json`，再写一份同名的 `guides/<id>.md`，参考 [Archify 实操教程](guides/archify.md)。以二级标题开篇，用具体案例说明输入、产出、核验方法与常见失败条件。文档使用普通 Markdown，站内禁用内嵌 HTML 与图片。站点自动收录，首页精选、图标和推荐顺序可在 [src/catalog.ts](src/catalog.ts) 配置。
 
 | 字段 | 填写方法 |
 | --- | --- |
 | `id`、`title` | 用上游 `SKILL.md` 的 `name` 作为唯一 ID 和 JSON 文件名（不含扩展名）。ID 最长 64 个字符，由小写字母和数字组成，可用单个连字符分隔。标题用易读的技能名称。 |
 | `repo`、`ref`、`path`、`updated` | 填 `作者/仓库`、完整 40 位小写提交 SHA、相对仓库根目录的技能目录，以及该版本下技能目录最后一次变更日期（YYYY-MM-DD）。 |
 | `license`、`licensePath` | 许可标识和该提交中相对仓库根目录的许可文件路径。 |
-| `category`、`tags` | 从开发工具、设计创意、内容写作、办公效率、数据分析、测试质量中选一类，并写一组可检索的标签。 |
+| `displayName`、`category`、`subcategory`、`tags` | 中文名称要点明任务。从写小说、拍漫剧、代码研发、画图设计、办公效率、文案营销中选一类，再从 [categories](src/catalog.ts) 的 stages 中选一个已有细分任务，补充检索标签。 |
 | `summary`、`intro`、`example` | 一句话说清用途，展开说明适用场景、输入和产出，再提供一条能直接试用的提示词。 |
 | `steps`、`requirements`、`maintenance` | 用若干组 `title` 和 `body` 解释关键步骤为何这样设计、有什么取舍。另列运行条件、风险和下次更新时可复查的具体案例。 |
 
@@ -23,7 +23,14 @@
 
 - **检查上游** 运行 `npm run check:updates` 检查全部条目，或用 `npm run check:updates -- frontend-design` 检查单项。命令联网比对固定版本和默认分支的技能目录、许可等变动，只报告差异。另行核对外部依赖和独立授权。
 - **升级版本** 阅读差异，复核许可与权限，修改 `ref` 和有变化的字段，同步更新讲解与示例。仅修正文案时可直接验证，无需改动上游日期或重新打包。
-- **撤下条目** 同时移除对应的 `catalog/<id>.json` 和 `public/downloads/<id>.zip`，清理精选、图标、排序和指南里的相关引用，替换依赖该条目的测试样例，再重新打包。撤下会移除后续发布的站内下载入口，用户已下载的文件仍会保留。
+- **撤下条目** 同时移除对应的 `catalog/<id>.json`、`guides/<id>.md` 和 `public/downloads/<id>.zip`，清理精选、图标、排序和指南里的相关引用，替换依赖该条目的测试样例，再重新打包。撤下会移除后续发布的站内下载入口，用户已下载的文件仍会保留。
+
+## 推荐依据与站内统计
+
+- **外部数据** 用已登录的 GitHub CLI 配合 curl 运行 `npm run sync:stats`。核对 [公开数据快照](src/popularity.json) 中的来源、数值和采集日期。无法取得的数据保留原日期和数值。只需补齐缺少安装量的条目时可用 `npm run sync:stats -- --missing`。抖音推广应核对视频编号、作者、原仓库和实际用途，不把评论、宣传或全仓 Star 记为单个技能的点击量。
+- **新增和下架** 同步调整 [worker.js](feedback/worker.js) 中的技能 ID 白名单。新增先部署服务，再发布前端。下架先移除下载入口，随后关闭对应 ID 的写入。历史汇总不会因下架自动删除。
+- **部署服务** 当前使用 ChatGPT Sites 独立托管统计接口。自行部署时将 [建表脚本](feedback/0000_feedback.sql) 应用到新的 D1 数据库，以 `DB` 绑定到模块 Worker，入口使用 `feedback/worker.js`。若域名不同，同时修改 Worker 的 `origin` 及 [前端统计模块](src/feedback.ts) 的 `endpoint`、`preview`。检查 `GET /v1/stats` 汇总与页面跨域请求。站点发布命令只更新 GitHub Pages。
+- **验证** 运行 `npm test` 在内存数据库检查重复投票、撤赞、浏览去重和参数验证。浏览器交互测试使用本地预览，避免污染真实数据。
 
 ## 打包与验证
 
