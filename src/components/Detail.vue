@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent } from 'vue'
 import { ArrowLeft, ArrowUpRight, BookOpen, CircleAlert, Copy, Download, Link2, Eye } from '@lucide/vue'
-import { repository, skills, compact, type Skill } from '../catalog'
+import { repository, skills, compact, evidenceFor, videoLinks, type Skill } from '../catalog'
 import { recommendations, state, stats } from '../feedback'
 import SkillIcon from './SkillIcon.vue'
 import GitMark from './GitMark.vue'
@@ -14,6 +14,21 @@ const props = defineProps<{ skill: Skill; saved: boolean; back: string }>()
 defineEmits<{ copy: [text: string]; toggle: []; like: [id: string] }>()
 const link = () => location.href
 const companion: Record<string, string> = {
+  'story-long-scan': 'story-long-analyze',
+  'story-long-analyze': 'story-long-scan',
+  'novel-outline': 'novel-characters',
+  'novel-characters': 'character-refs',
+  'character-refs': 'novel-characters',
+  'novel-script': 'novel-outline',
+  'novel-art': 'novel-outline',
+  'novel-staging': 'novel-script',
+  'novel-storyboard': 'novel-script',
+  'short-drama-director': 'novel-outline',
+  humanizer: 'story-deslop',
+  'ffmpeg-skill': 'hyperframes',
+  hyperframes: 'ffmpeg-skill',
+  'video-shotcraft': 'motion-showreel',
+  'motion-showreel': 'video-shotcraft',
   'blender-camera-framing': 'blender-core',
   'blender-core': 'blender-camera-framing',
   'scene-blocking': 'short-drama-video-prompts',
@@ -32,6 +47,8 @@ const related = computed(() => {
     .sort((a, b) => relevance(b) - relevance(a))
     .slice(0, 4)
 })
+const source = computed(() => evidenceFor(props.skill.id))
+const examples = computed(() => videoLinks(props.skill.id))
 const video: Record<string, string> = {
   archify: '7717668068687613203',
   'frontend-design': '7685933146033982747',
@@ -49,13 +66,15 @@ const video: Record<string, string> = {
   <div class="reading">
     <a class="back" :href="back"
       ><ArrowLeft :size="17" />返回{{
-        back === '#/new'
-          ? '本期上新'
-          : back === '#/favorites'
-            ? '我的收藏'
-            : back === '#/ranking'
-              ? '人气排行'
-              : '技能库'
+        back === '#/douyin'
+          ? '抖音选品'
+          : back === '#/new'
+            ? '本期上新'
+            : back === '#/favorites'
+              ? '我的收藏'
+              : back === '#/ranking'
+                ? '人气排行'
+                : '技能库'
       }}</a
     >
     <div class="detail-layout">
@@ -206,6 +225,18 @@ const video: Record<string, string> = {
         <section>
           <h2><BookOpen />安装到项目</h2>
           <InstallGuide :id="skill.id" @copy="$emit('copy', $event)" />
+        </section>
+        <section v-if="source" class="evidence">
+          <h2><Link2 />抖音选品依据</h2>
+          <p>{{ source.note }}</p>
+          <ul>
+            <li v-for="entry in examples" :key="entry.id">
+              <a :href="'https://www.douyin.com/video/' + entry.id" target="_blank" rel="noopener">
+                <span>{{ entry.date.slice(5) }} · {{ entry.author || '公开视频' }}</span>
+                {{ entry.topic }} <ArrowUpRight :size="13" />
+              </a>
+            </li>
+          </ul>
         </section>
         <section v-if="related.length">
           <h2>相关技能</h2>

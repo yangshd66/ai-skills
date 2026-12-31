@@ -23,7 +23,12 @@ const path = computed(() => target.value.folder + props.id + '/SKILL.md')
         {{ tool.name }}
       </button>
     </div>
-    <p>
+    <p v-if="id === 'short-drama-director'">
+      这是多目录套装。先在空白测试项目里审阅文件。打开解压后含有 WIKI_INDEX.md 的目录，将其中的总控、10
+      个引擎、说明和脚本一起放入
+      <code>{{ target.folder }}</code>，不要再套一层文件夹，也不要覆盖已有文件。
+    </p>
+    <p v-else>
       解压 ZIP，先检查说明、脚本和权限。把整个 <code>{{ id }}</code> 目录放进项目的
       <code>{{ target.folder }}</code> 文件夹，确认入口路径如下。
     </p>

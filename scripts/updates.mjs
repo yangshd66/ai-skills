@@ -1,45 +1,8 @@
-import { execFile } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
-import http from 'node:http'
-import { promisify } from 'node:util'
+import { github } from './github.mjs'
 
-const run = promisify(execFile)
 const catalog = new URL('../catalog/', import.meta.url)
 const shaPattern = /^[a-f0-9]{40}$/
-let useCLI = true
-
-// Prefer an authenticated GitHub CLI. Without it, public repositories work anonymously.
-async function github(endpoint) {
-  if (useCLI) {
-    try {
-      const { stdout } = await run(
-        'gh',
-        ['api', '--hostname', 'github.com', '--method', 'GET', endpoint],
-        {
-          timeout: 30_000,
-          maxBuffer: 32 * 1024 * 1024,
-        },
-      )
-      return JSON.parse(stdout)
-    } catch (error) {
-      if (error.code !== 'ENOENT' && error.code !== 4) throw error
-      useCLI = false
-      http.setGlobalProxyFromEnv?.()
-    }
-  }
-  const response = await fetch(`https://api.github.com/${endpoint}`, {
-    headers: { 'User-Agent': 'ai-skills-update-check' },
-    signal: AbortSignal.timeout(30_000),
-  })
-  if (!response.ok) {
-    const hint =
-      response.headers.get('x-ratelimit-remaining') === '0'
-        ? '，匿名额度已用完，可登录 GitHub CLI 后再试'
-        : ''
-    throw new Error(`GitHub HTTP ${response.status}${hint}`)
-  }
-  return response.json()
-}
 
 // Compare tree hashes, so an unrelated commit won't trigger a skill update.
 async function readTree(repo, ref) {
@@ -51,11 +14,28 @@ async function readTree(repo, ref) {
 function changes(skill, before, after) {
   const result = []
   const paths = [
-    [skill.path, 'tree', '技能目录'],
+    ...(skill.path === '.'
+      ? [
+          ['SKILL.md', 'blob', '技能入口'],
+          ['references', 'tree', '镜头卡'],
+          ['template/TEMPLATE.md', 'blob', '模板说明'],
+          ['agents', 'tree', '工具配置'],
+        ]
+      : [[skill.path, 'tree', '技能目录']]),
     [skill.licensePath, 'blob', '许可文件'],
   ]
   if (['canvas-design', 'xlsx', 'pptx', 'docx', 'pdf'].includes(skill.id))
     paths.push(['THIRD_PARTY_NOTICES.md', 'blob', '第三方声明'])
+  if (skill.repo === 'eternityspring/shuohao-skills') paths.push(['NOTICE', 'blob', '版权声明'])
+  if (skill.id === 'short-drama-director') {
+    for (const file of ['run_all_checks.py', 'run_stage.py', 'LICENSE', 'README.md', 'WIKI_INDEX.md'])
+      paths.push([file, 'blob', file])
+    for (const key of new Set([...before.keys(), ...after.keys()]))
+      if (/^sd-[a-z]+-engine$/.test(key)) {
+        if (!before.has(key)) result.push(key + ' 已新增')
+        else paths.push([key, 'tree', key])
+      }
+  }
   for (const [path, type, label] of paths) {
     const oldEntry = before.get(path)
     const newEntry = after.get(path)

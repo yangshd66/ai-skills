@@ -21,6 +21,9 @@ import {
   skills,
   compact,
   submitUrl,
+  selection,
+  promotedIds,
+  evidenceCount,
   repository,
   type Category,
   type Skill,
@@ -36,6 +39,7 @@ const props = defineProps<{
   saved: string[]
   favorites: boolean
   ranking: boolean
+  promoted: boolean
   latest: boolean
   query: string
 }>()
@@ -53,8 +57,15 @@ const rules = ref<HTMLDialogElement>()
 const tags = ['大纲', '分镜', 'React', '架构图', 'PPT', 'PDF', 'Blender', '小红书', 'Obsidian']
 const terms = computed(() => props.query.toLowerCase().trim().split(/\s+/).filter(Boolean))
 const collection = computed(() =>
-  props.latest ? skills.filter((s) => edition.ids.includes(s.id)) : skills,
+  props.promoted
+    ? skills
+        .filter((s) => promotedIds.includes(s.id))
+        .sort((a, b) => promotedIds.indexOf(a.id) - promotedIds.indexOf(b.id))
+    : props.latest
+      ? skills.filter((s) => edition.ids.includes(s.id))
+      : skills,
 )
+const selectionCategories = computed(() => new Set(collection.value.map((s) => s.category)))
 const base = computed(() =>
   collection.value.filter(
     (s) =>
@@ -92,7 +103,7 @@ const results = computed(() => {
   return rows
 })
 watch(
-  [() => props.ranking, () => props.latest],
+  [() => props.ranking, () => props.latest, () => props.promoted],
   ([ranking, latest]) => {
     sort.value = ranking ? '点赞最多' : latest ? '最近更新' : '综合推荐'
     list.value = ranking
@@ -128,13 +139,15 @@ defineExpose({ reset })
 const heading = computed(() =>
   props.favorites
     ? '我的收藏'
-    : props.latest
-      ? '本期上新'
-      : props.ranking
-        ? '人气排行'
-        : terms.value.length
-          ? '搜索结果'
-          : category.value || '全部技能',
+    : props.promoted
+      ? '抖音选品'
+      : props.latest
+        ? '本期上新'
+        : props.ranking
+          ? '人气排行'
+          : terms.value.length
+            ? '搜索结果'
+            : category.value || '全部技能',
 )
 </script>
 
@@ -142,12 +155,12 @@ const heading = computed(() =>
   <div class="catalog">
     <aside class="sidebar">
       <h2>使用场景</h2>
-      <div class="groups" aria-label="按用途浏览" role="group">
+      <div class="groups" :class="{ selectedGroups: promoted }" aria-label="按用途浏览" role="group">
         <button :aria-pressed="category === ''" aria-label="全部技能" @click="pick('')">
           <LayoutGrid />全部<i class="label-suffix">技能</i><span>{{ base.length }}</span>
         </button>
         <button
-          v-for="name of categoryNames"
+          v-for="name of categoryNames.filter((n) => !promoted || selectionCategories.has(n))"
           :key="name"
           :aria-label="name"
           :aria-pressed="category === name"
@@ -159,7 +172,15 @@ const heading = computed(() =>
       <section class="tag-index">
         <h2>常用标签</h2>
         <div>
-          <button v-for="tag in tags" :key="tag" @click="byTag(tag)">{{ tag }}</button>
+          <button
+            v-for="tag in promoted
+              ? ['选题', '拆书', '烁皓', '音色', '站位', '老李', '分镜', '配音', '剪辑']
+              : tags"
+            :key="tag"
+            @click="byTag(tag)"
+          >
+            {{ tag }}
+          </button>
         </div>
       </section>
       <section class="side-links">
@@ -169,7 +190,7 @@ const heading = computed(() =>
     </aside>
     <div class="workspace">
       <Spotlight
-        v-if="!favorites && !ranking && !latest && !terms.length && !category"
+        v-if="!favorites && !ranking && !latest && !promoted && !terms.length && !category"
         @rules="rules?.showModal()"
       />
       <div class="section-head directory-heading">
@@ -198,6 +219,26 @@ const heading = computed(() =>
           </div>
         </div>
       </div>
+      <div v-if="latest || promoted" class="editions">
+        <a href="#/new" :aria-current="latest ? 'page' : undefined"
+          >GitHub 选品 {{ edition.ids.length }}</a
+        >
+        <a href="#/douyin" :aria-current="promoted ? 'page' : undefined"
+          >抖音选品 {{ promotedIds.length }}</a
+        >
+      </div>
+      <p v-if="promoted" class="hint">
+        {{ selection.from }} 至 {{ selection.through }} · 核对
+        {{ evidenceCount }} 条抖音视频页面，整理出
+        {{ selection.groups.length }} 个开源项目。按用途选取，未按播放量排名。
+        <a
+          class="text-link"
+          :href="repository + '/blob/main/docs/douyin-2026-12.md'"
+          target="_blank"
+          rel="noopener"
+          >选品依据与去重记录</a
+        >
+      </p>
       <p class="hint" v-if="latest">
         {{ edition.from }} 至 {{ edition.published }} · 共选入
         {{ edition.ids.length }} 个技能，卡片日期为上游目录最近更新日。

@@ -1,0 +1,40 @@
+{
+  "id": "humanizer",
+  "title": "Humanizer",
+  "displayName": "英文文案去 AI 味",
+  "category": "文案营销",
+  "subcategory": "文案润色",
+  "summary": "针对英文稿中的空话、机械排比和宣传腔做局部改写，保留原作者语气、引语和承诺边界。",
+  "repo": "blader/humanizer",
+  "ref": "4440bf266fc1958ed52729e830c0c9139f6dbfc3",
+  "path": "skills/humanizer",
+  "license": "MIT",
+  "licensePath": "LICENSE",
+  "updated": "2026-12-30",
+  "tags": ["humanizer", "去AI味", "去 AI 味", "英文润色", "文风", "宣传稿", "作者简介", "英文写作"],
+  "intro": "准备把作品介绍、作者通信或更新公告发给英文读者时，一段看似流利的稿子可能把「计划发布」写得像已经承诺上线。Humanizer 收录了 26 类常见表达问题，先保护原文含义，再改掉多余的铺垫、机械句式和空泛结尾。这里收录的是英文原版，中文小说正文的节奏、视角和对白可优先看「网文语言精修」。",
+  "steps": [
+    {
+      "title": "标明谁在向谁说话",
+      "body": "给出写作者、读者和发布场合。可以另附自己的过往短文作为语气参考，明确旧稿里的经历和事实不能带到新稿里。"
+    },
+    {
+      "title": "只改妨碍理解的句子",
+      "body": "检查夸大意义、凑齐三项、重复开场、强行升华和对话残留等问题。保留作者刻意的停顿、口头语和幽默，原本清楚的句子可以不动。"
+    },
+    {
+      "title": "回到原稿逐项对账",
+      "body": "核对直接引语、专名、时间、数量、限制条件和结论力度。尤其检查计划有没有变成承诺，尝试有没有变成成果。"
+    }
+  ],
+  "example": "请用 Humanizer 润色这段英文读者通知。保留书名、日期、八页的限制和条件语气，只根据原稿改写。先给英文成稿，再用中文解释两处改动。原稿为 We are incredibly excited to share a truly remarkable update about Fog Harbor. If the lettering is ready, we plan to post the first eight pages on March 6. The full chapter will follow later.",
+  "requirements": [
+    "当前目录是英文版 Humanizer，只有 SKILL.md，无专属执行脚本。需要能加载技能的语言模型，英文规则不能直接当作中文网文标准。",
+    "按原文要求收紧可用事实范围。改稿不能代替事实核查，也不能证明文本由谁创作。",
+    "私人通信、未公开作品与参考样稿会进入所用助手的上下文，提交前检查保密要求并移除敏感信息。"
+  ],
+  "maintenance": [
+    "保留带引语、条件日期和数字的测试稿。更新后逐字核对引语，确认没有把计划改写成保证。",
+    "保存一段已经自然的短稿，检查新版是否能保留原文，避免为了展示修改而过度润色。"
+  ]
+}

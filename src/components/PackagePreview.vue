@@ -5,7 +5,8 @@ import type { Skill } from '../catalog'
 const props = defineProps<{ skill: Skill }>()
 const modal = ref<HTMLDialogElement>()
 const files = shallowRef<Record<string, Uint8Array>>({})
-const selected = ref('SKILL.md')
+const entry = props.skill.id === 'short-drama-director' ? 'short-drama-director/SKILL.md' : 'SKILL.md'
+const selected = ref(entry)
 const error = ref(false)
 const loading = ref(false)
 const paths = computed(() => Object.keys(files.value))
@@ -42,7 +43,7 @@ async function show() {
     )
     files.value = Object.fromEntries(
       entries.sort(([a], [b]) =>
-        a === b ? 0 : a === 'SKILL.md' ? -1 : b === 'SKILL.md' ? 1 : a.localeCompare(b),
+        a === b ? 0 : a === entry ? -1 : b === entry ? 1 : a.localeCompare(b),
       ),
     )
   } catch {

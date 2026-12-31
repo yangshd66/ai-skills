@@ -6,6 +6,7 @@ import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 import downloads from '../src/downloads.json' with { type: 'json' }
 import popularity from '../src/popularity.json' with { type: 'json' }
+import douyin from '../src/douyin.json' with { type: 'json' }
 
 let server, browser, base
 before(async () => {
@@ -60,13 +61,13 @@ test('场景推荐、细分任务、组合搜索与列表排序', async (t) => {
     assert.ok(await page.locator('.results .pick[title]').count(), category + ' 应显示推荐依据')
     const task =
       category === '拍漫剧'
-        ? ['分镜设计', 'short-drama-storyboard']
+        ? ['分镜设计', 'short-drama-storyboard', 'novel-storyboard']
         : category === '写小说'
-          ? ['人物设定', 'character-sim-skill']
+          ? ['人物设定', 'character-sim-skill', 'novel-characters']
           : null
     if (task) {
       await button(page, task[0]).click()
-      assert.deepEqual(await ids(page), [task[1]])
+      assert.deepEqual((await ids(page)).sort(), task.slice(1).sort())
     }
   }
   await page.getByRole('textbox').fill('VERCEL-LABS React 性能')
@@ -187,6 +188,7 @@ test('移动端首页、排行、含表格的教程和安装指南不产生页�
   })
   for (const [hash, name] of [
     ['#/', /全部技能/],
+    ['#/douyin', /抖音选品/],
     ['#/new', /本期上新/],
     ['#/ranking', /人气排行/],
     ['#/skill/archify', /架构图与流程图/],
@@ -246,4 +248,69 @@ test('本期上新按技能目录更新日排序，来源清单和分类筛选�
   await link(page, '技能库').click()
   await page.getByRole('heading', { level: 1, name: /全部技能/ }).waitFor()
   assert.equal((await ids(page)).length, Object.keys(downloads).length)
+})
+
+test('抖音选品按项目与视频去重，保留作者来源、发布窗口与可用的入口', async (t) => {
+  const page = await openSite(t)
+  const all = douyin.groups.flatMap((g) => g.ids)
+  const urls = new Set()
+  const files = new Set()
+  const note = await readFile(new URL('../docs/douyin-2026-12.md', import.meta.url), 'utf8')
+  assert.equal(all.length, new Set(all).size)
+  for (const g of douyin.groups) {
+    assert.equal(new Set(g.videos).size, g.videos.length)
+    for (const id of g.ids) {
+      const item = JSON.parse(
+        await readFile(new URL('../catalog/' + id + '.json', import.meta.url), 'utf8'),
+      )
+      assert.equal(g.repo, item.repo)
+      assert.ok(!files.has(item.repo + '/' + item.path))
+      files.add(item.repo + '/' + item.path)
+      assert.ok(note.includes('#/skill/' + id + ')'))
+    }
+    for (const key of g.videos) {
+      assert.match(key, /^\d{19}$/)
+      const { date } = douyin.videos[key]
+      assert.ok(date >= douyin.from && date <= douyin.through)
+      assert.ok(note.includes('https://www.douyin.com/video/' + key))
+      urls.add(key)
+    }
+  }
+  assert.deepEqual(urls, new Set(Object.keys(douyin.videos)))
+  await page.locator('a.spot-new').click()
+  await page.getByRole('heading', { level: 1, name: /抖音选品/ }).waitFor()
+  assert.deepEqual((await ids(page)).sort(), all.toSorted())
+  await button(page, '写小说').click()
+  await button(page, '选题与拆书').click()
+  assert.deepEqual((await ids(page)).sort(), ['story-long-analyze', 'story-long-scan'])
+  await skillLink(page, 'story-long-scan').click()
+  const evidence = page.locator('.evidence a')
+  await evidence.first().waitFor()
+  assert.equal(await evidence.count(), 2)
+  assert.match(await evidence.first().getAttribute('href'), /douyin\.com\/video\/7691603053538990571$/)
+  await link(page, '返回抖音选品').click()
+  await skillLink(page, 'story-long-scan').waitFor()
+  assert.equal(await button(page, '选题与拆书').getAttribute('aria-pressed'), 'true')
+  await button(page, '全部技能').click()
+  await page.getByRole('textbox').fill('grill-me')
+  assert.deepEqual(await ids(page), ['grilling'])
+})
+
+test('多目录套装默认预览总控，并可查看十个独立引擎及许可', async (t) => {
+  const page = await openSite(t)
+  await skillLink(page, 'short-drama-director').click()
+  await button(page, '查看文件').click()
+  const modal = page.getByRole('dialog')
+  const preview = modal.locator('pre')
+  await preview.waitFor()
+  assert.match(await preview.innerText(), /name: short-drama-director/)
+  assert.equal(
+    await modal
+      .locator('.files button')
+      .filter({ hasText: /^sd-[a-z]+-engine\/SKILL\.md$/ })
+      .count(),
+    10,
+  )
+  await button(modal, 'LICENSE').click()
+  assert.match(await preview.innerText(), /MIT License/)
 })

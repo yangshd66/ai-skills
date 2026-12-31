@@ -39,6 +39,11 @@
     "files": 85,
     "sha256": "3dd0efba3484e2a1759e375efed41c0051aa980e6d5efafbdaece32b2f116839"
   },
+  "character-refs": {
+    "size": 188654,
+    "files": 20,
+    "sha256": "67f45ff34af8f0debc349f92949e1a0974e237de24e7e6a460ce9b5921ea2648"
+  },
   "character-sim-skill": {
     "size": 6927,
     "files": 3,
@@ -69,6 +74,11 @@
     "files": 6,
     "sha256": "d3f101240945004e813b8df167c73ed45d79bb4ccf41f7c50bc5c39e5585b229"
   },
+  "ffmpeg-skill": {
+    "size": 8243,
+    "files": 3,
+    "sha256": "6acccc5c741bab555acaeace0ddc6352e2c852ff1b6b8f6b794fc8d21d6806ee"
+  },
   "find-skills": {
     "size": 4049,
     "files": 3,
@@ -79,10 +89,25 @@
     "files": 3,
     "sha256": "73a3e56094bf10b598c8364d12e466bc6ca68cfc71a47cb070fcdd37f57739a1"
   },
+  "grilling": {
+    "size": 2391,
+    "files": 4,
+    "sha256": "97120b45aa726064ed7ee003f01c34cdf81387fc061680cbbe4daab1403eea32"
+  },
   "handoff": {
     "size": 2104,
     "files": 4,
     "sha256": "b950b3b236c9759a488885f3019eda8b78c09c73b203cabba02941565f38b701"
+  },
+  "humanizer": {
+    "size": 10452,
+    "files": 3,
+    "sha256": "02008bdfd036876a1ccde93f034caf70ca2cb4a09d6abeb348b400cb73505435"
+  },
+  "hyperframes": {
+    "size": 479313,
+    "files": 89,
+    "sha256": "9e09360c0bb0d346c4401861a4e89040d2381509ef685522ed2dffde85c1960f"
   },
   "json-canvas": {
     "size": 6103,
@@ -93,6 +118,41 @@
     "size": 56774,
     "files": 12,
     "sha256": "995441601cb4219cd16c82e02f80c90f5509141e0c5dfa2b8d893ec3172872f4"
+  },
+  "motion-showreel": {
+    "size": 504544,
+    "files": 117,
+    "sha256": "2aed938b7b150a9fcc30bad6febd8c6cace256d005cb4b639ecf426cbe5f095e"
+  },
+  "novel-art": {
+    "size": 225933,
+    "files": 18,
+    "sha256": "101549b7cf581a0d0e580c08faea6a957e73ca819b3e55f653d891c7acab1222"
+  },
+  "novel-characters": {
+    "size": 412142,
+    "files": 20,
+    "sha256": "6938408ac277b578677fcfdfd37cf8a2749cd6b031e2e149bd4da47366f44e07"
+  },
+  "novel-outline": {
+    "size": 120109,
+    "files": 15,
+    "sha256": "48e282a4c3cf531cba7be7f63d785a9f1dbaffd855974200cad255f38ead52ee"
+  },
+  "novel-script": {
+    "size": 184078,
+    "files": 17,
+    "sha256": "a291a6358d88ecd0723cb27d2732c52b993aab64684a250a9c718547027dede8"
+  },
+  "novel-staging": {
+    "size": 253027,
+    "files": 19,
+    "sha256": "1c33ca08160860278a2bb0f138cc318b3aa759ae240a69a6022dc63b8b661259"
+  },
+  "novel-storyboard": {
+    "size": 366506,
+    "files": 27,
+    "sha256": "481a8e5a33df4e8ced0e072274375c76e46ef91295fb90ec43fa251e868e599a"
   },
   "obsidian-bases": {
     "size": 10351,
@@ -133,6 +193,11 @@
     "size": 19960,
     "files": 8,
     "sha256": "8bca051734a9c4ccd12a50d84bbbb398356fc55a51a8475d37313e03cd84648b"
+  },
+  "short-drama-director": {
+    "size": 2037419,
+    "files": 179,
+    "sha256": "abf14f32158e642c2fca3a13d4160f00f95ce46923f3782b3f5e6f415df54797"
   },
   "short-drama-image-prompts": {
     "size": 15876,
@@ -179,6 +244,16 @@
     "files": 14,
     "sha256": "44c186b350635d4329cd75e41d0fac26faad443f00f54a0c844b307de3075d21"
   },
+  "story-long-analyze": {
+    "size": 97718,
+    "files": 17,
+    "sha256": "49cfc436d9345e21c2460c0209be714ce8a9650c19caa6d36cd3910a0fc4b778"
+  },
+  "story-long-scan": {
+    "size": 87181,
+    "files": 18,
+    "sha256": "488d61f54cc3c20a95e6e663325b7a6003622e6a44cae6d5dbc801989762e465"
+  },
   "story-long-write": {
     "size": 560221,
     "files": 67,
@@ -223,6 +298,11 @@
     "size": 106006,
     "files": 81,
     "sha256": "a6c73ddacd266aff8d86c4c85bd48d4bbb7063493128e54ccbe6a3695e6606b0"
+  },
+  "video-shotcraft": {
+    "size": 440967,
+    "files": 141,
+    "sha256": "c410e3907b81e1ae1c9b3beeb50a1a86ad9e7855ab679fe44ff95adfad2c7401"
   },
   "web-design-guidelines": {
     "size": 11447,

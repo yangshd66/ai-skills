@@ -1,12 +1,20 @@
 # AI Skills
 
-AI Skills 是一个面向中文用户的开源技能下载站。按你想完成的任务挑选技能，阅读使用示例，检查源文件，再下载独立的 ZIP。目前收录了 16 个上游仓库的 50 个技能，覆盖 6 个使用场景和 34 个细分任务。
+AI Skills 是一个面向中文用户的开源技能下载站。按你想完成的任务挑选技能，阅读使用示例，检查源文件，再下载独立的 ZIP。目前收录了 23 个上游仓库的 66 个技能，覆盖 6 个使用场景和 35 个细分任务。
 
-**[浏览技能库](https://yangshd66.github.io/ai-skills/)** · [本期上新](https://yangshd66.github.io/ai-skills/#/new) · [人气排行](https://yangshd66.github.io/ai-skills/#/ranking) · [安装指南](https://yangshd66.github.io/ai-skills/#/guide) · [推荐技能](https://github.com/yangshd66/ai-skills/issues/new?template=skill.yml) · [参与维护](CONTRIBUTING.md)
+**[浏览技能库](https://yangshd66.github.io/ai-skills/)** · [抖音选品](https://yangshd66.github.io/ai-skills/#/douyin) · [本期上新](https://yangshd66.github.io/ai-skills/#/new) · [人气排行](https://yangshd66.github.io/ai-skills/#/ranking) · [安装指南](https://yangshd66.github.io/ai-skills/#/guide) · [推荐技能](https://github.com/yangshd66/ai-skills/issues/new?template=skill.yml) · [参与维护](CONTRIBUTING.md)
 
 [![AI Skills 首页，按使用场景选择技能并直接下载](.github/preview.webp)](https://yangshd66.github.io/ai-skills/)
 
-## 本期上新
+## 抖音选品
+
+从 2026 年 10 至 12 月的 33 条公开视频页面中，整理出 9 个开源项目的 16 个下载项。可以直接浏览[抖音选品](https://yangshd66.github.io/ai-skills/#/douyin)或查阅[视频来源、收录理由和去重记录](docs/douyin-2026-12.md)。套件介绍与单项说明分开标注。
+
+- **写小说**　[扫榜选题](guides/story-long-scan.md) → [长篇拆书](guides/story-long-analyze.md) → [角色与音色](guides/novel-characters.md)。
+- **拍漫剧**　[分集大纲](guides/novel-outline.md) → [台词与节拍](guides/novel-script.md) → [可拖动站位](guides/novel-staging.md) → [分镜与配音](guides/novel-storyboard.md)。也可选用[漫剧老李整套工具](guides/short-drama-director.md)。
+- **做后期**　[镜头卡文字规划](guides/video-shotcraft.md) · [代码动画](guides/motion-showreel.md) · [网页动效合成](guides/hyperframes.md) · [本地视频剪辑](guides/ffmpeg-skill.md)。
+
+## GitHub 选品
 
 2026 年 12 月 31 日新增 20 个技能，来自 14 个最近三个月有技能更新的仓库。可按功能查看[本期目录](https://yangshd66.github.io/ai-skills/#/new)，也可查看[收录理由、安装量和目录提交记录](docs/2026-12-31.md)。
 
@@ -40,7 +48,7 @@ AI Skills 是一个面向中文用户的开源技能下载站。按你想完成�
 2. 下载对应 ZIP 并解压。保留所有子目录和许可文件。按 [Codex](https://developers.openai.com/codex/skills/) 或 [Claude Code](https://code.claude.com/docs/en/skills) 的说明，把技能目录放进项目的 `.agents/skills/` 或 `.claude/skills/`。
 3. 打开新会话，复制详情页的提示词，在测试项目中验证输出。部分技能需要额外依赖或配套技能，使用前检查文件读写、外部服务和凭据需求。
 
-下载包保留所选版本的技能目录，`upstream/SOURCE.txt` 记录来源。[校验清单](src/downloads.json) 记录文件数、大小和 SHA-256。校验能判断文件是否与收录版本一致，无法保证技能行为安全或适用于每个环境。
+常规下载包保留所选版本的技能目录。漫剧老李保留总控、十个引擎及配套脚本，请按详情页的多目录安装说明操作。Video Shotcraft 是镜头卡文字规划版，不含音视频和完整渲染工程。`upstream/SOURCE.txt` 记录来源。[校验清单](src/downloads.json) 记录文件数、大小和 SHA-256。校验能判断文件是否与收录版本一致，无法保证技能行为安全或适用于每个环境。
 
 ## 本地开发
 
@@ -55,7 +63,7 @@ npm run dev
 | --- | --- |
 | `npm run check:updates` | 查询上游是否有目录或许可变化，供人工复核 |
 | `npm run sync:stats` | 用 gh 和 curl 刷新仓库 Star 与单技能安装量，失败的项目保留上次记录 |
-| `npm run pack:skills` | 按审核后的固定提交重建独立 ZIP 和校验清单，需要 curl |
+| `npm run pack:skills` | 按审核后的固定提交重建独立 ZIP 和校验清单，需要 curl 与 GitHub 访问权限 |
 | `npm run check:skills` | 离线核对目录资料、教程与下载包 |
 | `npm run build` | 检查内容、执行类型检查并构建到 dist |
 | `npm test` | 用 SQLite 测试统计服务，用本机 Google Chrome 测试已构建的网站 |

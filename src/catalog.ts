@@ -57,6 +57,16 @@ import type { Component } from 'vue'
 import downloads from './downloads.json'
 import popularity from './popularity.json'
 import stages from './stages.json'
+import douyin from './douyin.json'
+
+export const selection = douyin
+export const promotedIds = douyin.groups.flatMap((group) => group.ids)
+export const evidenceCount = Object.keys(douyin.videos).length
+export const evidenceFor = (id: string) => douyin.groups.find((group) => group.ids.includes(id))
+export function videoLinks(id: string) {
+  const ids = evidenceFor(id)?.videos || []
+  return ids.map((key) => ({ id: key, ...douyin.videos[key as keyof typeof douyin.videos] }))
+}
 
 export const repository = 'https://github.com/yangshd66/ai-skills'
 export const submitUrl = repository + '/issues/new?template=skill.yml'
@@ -115,6 +125,22 @@ export interface Snapshot {
 }
 const icons: Record<string, Component> = {
   archify: Workflow,
+  'story-long-scan': ChartSpline,
+  'story-long-analyze': BookOpenCheck,
+  'novel-outline': ListChecks,
+  'novel-characters': MessagesSquare,
+  'character-refs': Images,
+  'novel-art': Palette,
+  'novel-script': NotebookPen,
+  'novel-staging': Map,
+  'novel-storyboard': Clapperboard,
+  'short-drama-director': Film,
+  'video-shotcraft': Frame,
+  'motion-showreel': Projector,
+  'ffmpeg-skill': MonitorPlay,
+  hyperframes: PanelsTopLeft,
+  humanizer: Feather,
+  grilling: Lightbulb,
   'baoyu-infographic': LayoutPanelTop,
   'baoyu-xhs-images': Images,
   'blender-camera-framing': Camera,
@@ -182,6 +208,9 @@ const picks = [
   'archify',
   'find-skills',
   'ui-ux-pro-max',
+  'story-long-scan',
+  'novel-outline',
+  'short-drama-director',
   'worldbuilding',
   'short-drama-video-prompts',
   'pdf',
@@ -189,6 +218,9 @@ const picks = [
   'baoyu-xhs-images',
   'xlsx',
   'skill-creator',
+  'story-long-analyze',
+  'novel-storyboard',
+  'hyperframes',
   'brainstorming',
   'copywriting',
   'story-review',
@@ -229,12 +261,13 @@ export const skills = Object.values(entries)
       color: s.id === 'archify' ? '#385b8d' : accent,
       icon: icons[s.id] ?? categories[s.category].icon,
       rank: picks.includes(s.id) ? picks.indexOf(s.id) : picks.length,
-      src: base + '/tree/' + s.ref + '/' + s.path,
+      src: base + '/tree/' + s.ref + (s.path === '.' ? '' : '/' + s.path),
       licenseUrl: base + '/blob/' + s.ref + '/' + s.licensePath,
       zip: './downloads/' + s.id + '.zip?v=' + download.sha256.slice(0, 12),
       url: '#/skill/' + s.id,
       search: [
         s.title,
+        evidenceFor(s.id) ? '抖音 ' + evidenceFor(s.id)?.name : '',
         s.displayName,
         s.id,
         s.repo,

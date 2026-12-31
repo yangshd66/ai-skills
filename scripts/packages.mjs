@@ -1,9 +1,10 @@
-// Build deterministic, single-skill archives. Third-party files stay in memory, never executed.
+// Build deterministic skill archives. Never execute upstream files.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
 import { unzipSync, zipSync, strToU8, strFromU8 } from 'fflate'
+import { selections, selectiveArchive } from './selective.mjs'
 import { parse } from 'yaml'
 
 const pack = process.argv[2] === 'pack'
@@ -33,7 +34,10 @@ function validate(s, file) {
   )
   const guide = readFileSync('guides/' + s.id + '.md', 'utf8')
   assert(/^## +\S/m.test(guide), s.id + ' 缺少 Markdown 实操教程')
-  assert(safe(s.path) && safe(s.licensePath))
+  assert(
+    (safe(s.path) || (s.path === '.' && s.repo === 'Vincentwei1021/video-shotcraft')) &&
+      safe(s.licensePath),
+  )
   assert(['MIT', 'Apache-2.0'].includes(s.license), '请先核对许可并配置打包规则')
   assert(
     Object.hasOwn(stages, s.category) && stages[s.category].includes(s.subcategory),
@@ -46,12 +50,20 @@ function validate(s, file) {
   assert(s.steps.length && s.steps.every((step) => content(step.title) && content(step.body)))
 }
 
-function upstream(s) {
+const suiteFiles =
+  /^(?:sd-[a-z]+-engine\/.+|short-drama-director\/.+|run_all_checks\.py|run_stage\.py|WIKI_INDEX\.md|README\.md|LICENSE)$/
+function included(s, path) {
+  if (s.id === 'short-drama-director') return suiteFiles.test(path)
+  if (s.path === '.') return selections[s.repo].test(path)
+  return path.startsWith(s.path + '/')
+}
+async function upstream(s) {
   const prefix = s.repo.split('/')[1] + '-' + s.ref + '/'
   if (!sources.has(prefix)) {
     const cache = '.cache/' + s.ref + '.zip'
     mkdirSync('.cache', { recursive: true })
-    if (!existsSync(cache)) {
+    const partial = Object.hasOwn(selections, s.repo)
+    if (!partial && !existsSync(cache)) {
       execFileSync('curl', [
         '-fsSL',
         '--retry',
@@ -66,18 +78,18 @@ function upstream(s) {
       ])
       renameSync(cache + '.tmp', cache)
     }
-    const bytes = readFileSync(cache)
+    const bytes = partial ? await selectiveArchive(s) : readFileSync(cache)
     // Select only reviewed directories and their supporting licenses before inflating.
     const selected = records.filter((item) => item.repo === s.repo && item.ref === s.ref)
     const support = new Set(selected.map((item) => item.licensePath))
     if (s.repo === 'anthropics/skills') support.add('THIRD_PARTY_NOTICES.md')
+    if (s.repo === 'eternityspring/shuohao-skills') support.add('NOTICE')
     let total = 0
     const files = unzipSync(bytes, {
       filter: (file) => {
         if (file.name.endsWith('/')) return false
         const path = file.name.slice(prefix.length)
-        if (!support.has(path) && !selected.some((item) => path.startsWith(item.path + '/')))
-          return false
+        if (!support.has(path) && !selected.some((item) => included(item, path))) return false
         total += file.originalSize
         assert(
           total < 300_000_000 && file.name.startsWith(prefix) && safe(file.name),
@@ -96,8 +108,8 @@ function upstream(s) {
   return sources.get(prefix)
 }
 
-function archive(s) {
-  const files = upstream(s)
+async function archive(s) {
+  const files = await upstream(s)
   const entries = {}
   const add = (name, data) => {
     assert(data && !Object.hasOwn(entries, name), s.id + ' 文件缺失或重复 ' + name)
@@ -105,9 +117,12 @@ function archive(s) {
     entries[name] = [data, { os: 3, attrs: mode * 65536 }]
   }
   for (const path of Object.keys(files).sort()) {
-    if (path.startsWith(s.path + '/')) add(path.slice(s.path.length + 1), files[path])
+    if (!included(s, path)) continue
+    if (s.id === 'short-drama-director' || s.path === '.') add(path, files[path])
+    else add(path.slice(s.path.length + 1), files[path])
   }
-  if (!s.licensePath.startsWith(s.path + '/')) add('upstream/' + s.licensePath, files[s.licensePath])
+  if (s.repo === 'eternityspring/shuohao-skills') add('upstream/NOTICE', files.NOTICE)
+  if (!included(s, s.licensePath)) add('upstream/' + s.licensePath, files[s.licensePath])
   if (s.repo === 'vercel-labs/agent-skills') {
     for (const file of ['LICENSE', 'NOTICE.md', 'web-interface-guidelines-LICENSE']) {
       add('upstream/' + file, readFileSync('licenses/vercel-labs/' + file))
@@ -122,7 +137,8 @@ function archive(s) {
 }
 
 function sourceText(s) {
-  return `https://github.com/${s.repo}/tree/${s.ref}/${s.path}\n${s.license} · https://github.com/${s.repo}/blob/${s.ref}/${s.licensePath}\n`
+  const dir = s.path === '.' ? '' : '/' + s.path
+  return `https://github.com/${s.repo}/tree/${s.ref}${dir}\n${s.license} · https://github.com/${s.repo}/blob/${s.ref}/${s.licensePath}\n`
 }
 
 function inspect(s, bytes) {
@@ -134,15 +150,36 @@ function inspect(s, bytes) {
     assert(data?.length, s.id + ' 缺少 ' + name)
     return strFromU8(data)
   }
-  const header = read('SKILL.md').match(/^---\r?\n([\s\S]+?)\r?\n---/)
+  const suite = s.id === 'short-drama-director'
+  if (suite) {
+    for (const file of ['WIKI_INDEX.md', 'README.md', 'LICENSE', 'run_stage.py', 'run_all_checks.py'])
+      read(file)
+    assert.equal(names.filter((n) => /\/sd-[a-z]+-engine\/SKILL\.md$/.test(n)).length, 10)
+  }
+  if (s.id === 'video-shotcraft') {
+    read('references/shots/ATTRIBUTION.md')
+    assert(
+      names.every(
+        (n) =>
+          n.endsWith('.md') ||
+          n.endsWith('/LICENSE') ||
+          n.endsWith('/agents/openai.yaml') ||
+          n.endsWith('/upstream/SOURCE.txt'),
+      ),
+    )
+  }
+  if (s.repo === 'eternityspring/shuohao-skills') read('upstream/NOTICE')
+  const header = read(suite ? s.path + '/SKILL.md' : 'SKILL.md').match(/^---\r?\n([\s\S]+?)\r?\n---/)
   const meta = parse(header?.[1] || '', { maxAliasCount: 0 })
   assert.equal(meta?.name, s.id)
   assert(content(meta.description))
   assert.equal(read('upstream/SOURCE.txt'), sourceText(s))
   const license = read(
-    s.licensePath.startsWith(s.path + '/')
-      ? s.licensePath.slice(s.path.length + 1)
-      : 'upstream/' + s.licensePath,
+    s.path === '.' || suite
+      ? s.licensePath
+      : s.licensePath.startsWith(s.path + '/')
+        ? s.licensePath.slice(s.path.length + 1)
+        : 'upstream/' + s.licensePath,
   )
   assert(license.includes(s.license === 'MIT' ? 'MIT' : 'Apache License'))
   return {
@@ -160,6 +197,12 @@ const records = readdirSync('catalog')
     validate(s, file)
     return s
   })
+const directories = new Set()
+for (const s of records) {
+  const key = s.repo.toLowerCase() + '/' + s.path
+  assert(!directories.has(key), s.id + ' 重复收录了上游技能目录 ' + key)
+  directories.add(key)
+}
 assert(latest.ids.length && new Set(latest.ids).size === latest.ids.length, '上新清单为空或重复')
 for (const id of latest.ids) {
   const item = records.find((s) => s.id === id)
@@ -171,7 +214,7 @@ for (const id of latest.ids) {
 const archives = new Map()
 for (const s of records) {
   const path = dir + '/' + s.id + '.zip'
-  const bytes = pack ? archive(s) : readFileSync(path)
+  const bytes = pack ? await archive(s) : readFileSync(path)
   index[s.id] = inspect(s, bytes)
   if (pack) archives.set(path, bytes)
 }
