@@ -1,0 +1,37 @@
+{
+  "id": "mcp-builder",
+  "title": "MCP Builder",
+  "category": "开发工具",
+  "summary": "将现有 API 接入 AI 助手，设计 MCP 工具、参数校验和可重复的测试。",
+  "repo": "anthropics/skills",
+  "ref": "719bc4d770751e89b8937629f83a2f87bcdef070",
+  "path": "skills/mcp-builder",
+  "license": "Apache-2.0",
+  "licensePath": "skills/mcp-builder/LICENSE.txt",
+  "updated": "2026-10-28",
+  "tags": ["MCP", "TypeScript", "Python"],
+  "intro": "当你想让助手查库存、搜文档或读工单时，可以用它把现有接口封装成 MCP 服务。包内提供 TypeScript 和 Python 实现指南，覆盖工具设计、联调与效果评估。",
+  "steps": [
+    {
+      "title": "划分工具的职责",
+      "body": "对照接口文档列出常见任务。比如先用搜索工具返回工单编号，再按编号读取详情。拆成小工具便于组合，固定且反复执行的流程则可以合并，减少来回调用。"
+    },
+    {
+      "title": "让输入和返回值都容易理解",
+      "body": "用字段约束说明参数格式，把分页和认证放进共享客户端。列表只返回判断下一步所需的字段，出错时说明哪个参数要改，避免助手反复尝试同一组无效输入。"
+    },
+    {
+      "title": "用实际问题检验工具组合",
+      "body": "先用 MCP Inspector 检查单个工具，再设计一组需要跨工具查询的只读问题。每题都用稳定数据和可核对的答案，便于判断一次改动是否影响了选工具或理解结果的能力。"
+    }
+  ],
+  "example": "根据项目里的图书馆 API 文档，用 TypeScript 实现一个本地 stdio MCP 服务，只开放检索图书和按编号查询馆藏两个工具。用模拟数据演示分页、查无结果和编号无效，再给出一组有标准答案的只读测试题。",
+  "requirements": [
+    "准备目标 API 文档和对应的 Node.js 或 Python 环境。TypeScript 示例分为两个 SDK 主版本，按项目依赖选择。",
+    "可选的自动评估脚本依赖 Python 的 anthropic 和 mcp 包，会向 Anthropic API 发送问题与工具结果。请使用脱敏样本，提前确认凭据和调用费用。"
+  ],
+  "maintenance": [
+    "接口字段变化时一起更新参数校验、返回结构和测试样本，尤其检查空结果及分页边界。",
+    "把只读评估绑定到固定数据快照。升级 SDK 时重跑同一批问题，比较答案与调用次数。"
+  ]
+}

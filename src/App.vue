@@ -1,0 +1,217 @@
+<script setup lang="ts">
+import { computed, nextTick, onMounted, onUnmounted, ref, watchEffect } from 'vue'
+import { ArrowLeft, ArrowUpRight, Search, X } from '@lucide/vue'
+import { repository, skills, submitUrl } from './catalog'
+import Directory from './components/Directory.vue'
+import Detail from './components/Detail.vue'
+import InstallGuide from './components/InstallGuide.vue'
+import GitMark from './components/GitMark.vue'
+
+const key = 'ai-skills:bookmarks:v1'
+function bookmarks(): string[] {
+  try {
+    const ids = JSON.parse(localStorage.getItem(key) || '[]')
+    return skills.filter((s) => Array.isArray(ids) && ids.includes(s.id)).map((s) => s.id)
+  } catch {
+    return []
+  }
+}
+const saved = ref(bookmarks())
+const query = ref('')
+const route = ref(location.hash || '#/')
+const back = ref('#/')
+const showingList = computed(() => ['#/', '#/favorites'].includes(route.value))
+const skill = computed(() => skills.find((s) => s.url === route.value))
+const guide = computed(() => route.value === '#/guide')
+const directory = ref<InstanceType<typeof Directory>>()
+const search = ref<HTMLInputElement>()
+const toast = ref('')
+let timer: ReturnType<typeof setTimeout>
+function notify(text: string) {
+  clearTimeout(timer)
+  toast.value = text
+  timer = setTimeout(() => (toast.value = ''), 2200)
+}
+function toggle(id: string) {
+  const remove = saved.value.includes(id)
+  saved.value = remove ? saved.value.filter((item) => item !== id) : [...saved.value, id]
+  try {
+    localStorage.setItem(key, JSON.stringify(saved.value))
+    notify(remove ? '已取消收藏' : '已添加到我的收藏')
+  } catch {
+    notify('浏览器未开放存储，收藏仅在本次页面有效')
+  }
+}
+async function copy(text: string) {
+  try {
+    await navigator.clipboard.writeText(text)
+    notify('已复制到剪贴板')
+  } catch {
+    window.prompt('请手动复制', text)
+  }
+}
+let offset = 0
+async function navigate() {
+  const old = route.value
+  const next = location.hash || '#/'
+  if (showingList.value) {
+    back.value = old
+    offset = window.scrollY
+  }
+  route.value = next
+  const restore = next === back.value && showingList.value
+  if (showingList.value && !restore) directory.value?.reset()
+  if (showingList.value) back.value = next
+  await nextTick()
+  window.scrollTo(0, restore ? offset : 0)
+}
+function home() {
+  directory.value?.reset()
+  offset = 0
+  window.scrollTo(0, 0)
+}
+function clearSearch() {
+  query.value = ''
+  search.value?.blur()
+}
+function onSearch(event: Event) {
+  query.value = (event.target as HTMLInputElement).value
+  if (!showingList.value) {
+    offset = 0
+    location.hash = back.value
+  }
+  window.scrollTo(0, 0)
+}
+function shortcut(e: KeyboardEvent) {
+  if (
+    e.key === '/' &&
+    !e.metaKey &&
+    !e.ctrlKey &&
+    !e.altKey &&
+    document.activeElement !== search.value
+  ) {
+    e.preventDefault()
+    search.value?.focus()
+  }
+}
+function syncBookmarks(e: StorageEvent) {
+  if (e.key === key || e.key === null) saved.value = bookmarks()
+}
+watchEffect(() => {
+  const name =
+    skill.value?.title ||
+    (guide.value ? '安装指南' : route.value === '#/favorites' ? '我的收藏' : '发现实用的 AI 技能')
+  document.title = name + ' · AI Skills'
+})
+onMounted(() => {
+  history.scrollRestoration = 'manual'
+  window.addEventListener('hashchange', navigate)
+  window.addEventListener('keydown', shortcut)
+  window.addEventListener('storage', syncBookmarks)
+})
+onUnmounted(() => {
+  clearTimeout(timer)
+  window.removeEventListener('hashchange', navigate)
+  window.removeEventListener('keydown', shortcut)
+  window.removeEventListener('storage', syncBookmarks)
+})
+</script>
+
+<template>
+  <header class="top">
+    <div class="wrap nav-wrap">
+      <a href="#/" class="brand" @click="home"
+        ><img src="/cat.svg" alt="" width="38" height="34" />AI Skills</a
+      >
+      <nav aria-label="主导航">
+        <a href="#/" :aria-current="route === '#/' ? 'page' : undefined" @click="home">发现技能</a>
+        <a href="#/favorites" :aria-current="route === '#/favorites' ? 'page' : undefined">我的收藏</a>
+        <a href="#/guide" :aria-current="guide ? 'page' : undefined">安装指南</a>
+      </nav>
+      <label class="search">
+        <Search :size="18" />
+        <input
+          ref="search"
+          placeholder="搜索技能、作者、标签…"
+          aria-label="搜索技能、作者、标签"
+          :value="showingList ? query : ''"
+          @input="onSearch"
+          @keydown.esc="clearSearch"
+        />
+        <button v-if="query && showingList" aria-label="清空搜索" @click="query = ''">
+          <X :size="16" />
+        </button>
+        <kbd v-else>/</kbd>
+      </label>
+      <a class="github" :href="repository" aria-label="GitHub 仓库" target="_blank" rel="noopener"
+        ><GitMark /><span>GitHub</span><ArrowUpRight :size="15"
+      /></a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div v-show="showingList">
+      <Directory
+        ref="directory"
+        :query="query"
+        :saved="saved"
+        :favorites="route === '#/favorites'"
+        @toggle="toggle"
+        @clear="query = ''"
+      />
+    </div>
+    <Detail
+      v-if="skill"
+      :key="skill.id"
+      :skill="skill"
+      :saved="saved.includes(skill.id)"
+      :back="back"
+      @toggle="toggle(skill.id)"
+      @copy="copy"
+    />
+    <div v-else-if="guide" class="reading guide">
+      <a class="back" :href="back"><ArrowLeft :size="17" />返回技能库</a>
+      <article class="story">
+        <h1>安装指南</h1>
+        <p>
+          每个 Skill 都是一个文件夹，入口为 <code>SKILL.md</code>。以下以
+          <a class="text-link" href="#/skill/frontend-design">Frontend Design</a>
+          为例，演示如何只在当前项目启用它。
+        </p>
+        <section>
+          <h2>1. 下载并检查</h2>
+          <p>
+            从详情页下载独立 ZIP，解压到临时目录。对照页面上的上游版本和 SHA-256
+            校验值，阅读技能说明和脚本，确认是否需要安装依赖、联网、写文件或调用付费服务。仅启用你信任的内容。
+          </p>
+        </section>
+        <section>
+          <h2>2. 选择你的工具</h2>
+          <InstallGuide @copy="copy" />
+        </section>
+        <section>
+          <h2>3. 试用与更新</h2>
+          <p>
+            从详情页复制示例，替换成自己的任务，在测试项目中检查结果。找不到技能时，请检查是否重复嵌套了目录，并重新启动客户端。
+          </p>
+          <p>
+            更新前先备份现有技能，比较新旧文件和权限，再替换整个目录。停用时将相应技能目录移出技能文件夹，重开会话即可。站内取消收藏不会改动本地文件。
+          </p>
+        </section>
+      </article>
+    </div>
+    <section v-else-if="!showingList" class="empty">
+      <h1>未找到这个页面</h1>
+      <a href="#/" class="btn primary">返回技能库</a>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap foot">
+      <span>AI Skills · {{ skills.length }} 个技能</span
+      ><a :href="submitUrl" target="_blank" rel="noopener">推荐技能<ArrowUpRight :size="14" /></a
+      ><a :href="repository + '/blob/main/README.md'" target="_blank" rel="noopener"
+        >关于项目<ArrowUpRight :size="14"
+      /></a>
+    </div>
+  </footer>
+  <div role="status" class="toast" v-show="toast">{{ toast }}</div>
+</template>

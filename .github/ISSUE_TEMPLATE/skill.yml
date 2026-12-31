@@ -1,0 +1,39 @@
+name: 推荐技能
+description: 分享一个实用的开源 Agent Skill 和具体用法。
+title: "[推荐技能] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先搜索站内已有技能和公开 Issue。每次推荐一个技能，示例请隐藏密钥、个人信息和内部资料。
+  - type: input
+    id: source
+    attributes:
+      label: 上游 GitHub 链接
+      description: 请直接指向包含 SKILL.md 的目录或该文件，能提供固定提交的链接更好。
+      placeholder: "https://github.com/anthropics/skills/tree/main/skills/frontend-design"
+    validations:
+      required: true
+  - type: textarea
+    id: use-case
+    attributes:
+      label: 它解决了什么问题？
+      description: 请写一个真实任务、你会给助手的输入，以及希望得到的结果。
+      placeholder: "例如，给一份读书会活动清单，让助手写出手机上也能清楚查看场次和余位的报名页。"
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: 哪个设计细节值得讲解？
+      description: 可以分享一个让结果更可靠的步骤、与同类技能的区别或使用限制。
+  - type: input
+    id: license
+    attributes:
+      label: 开源许可
+      description: 如已找到，请贴出适用于该技能的许可证链接。
+  - type: textarea
+    id: requirements
+    attributes:
+      label: 使用环境和注意事项
+      description: 可填写试用过的客户端、依赖、联网需求、文件读写范围或调用费用。请勿填写凭据。

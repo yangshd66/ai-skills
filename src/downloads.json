@@ -1,0 +1,87 @@
+{
+  "ab-testing": {
+    "size": 17275,
+    "files": 6,
+    "sha256": "60d98588ee591f505505c5c549c330f9006b3cd2a65e0acc82f5602c5d27fddb"
+  },
+  "brainstorming": {
+    "size": 34385,
+    "files": 10,
+    "sha256": "8d64e80ef463ec2628f32c19d30a38c141d24f306b7b73f606201dcf7d8a75dc"
+  },
+  "canvas-design": {
+    "size": 2735157,
+    "files": 85,
+    "sha256": "3dd0efba3484e2a1759e375efed41c0051aa980e6d5efafbdaece32b2f116839"
+  },
+  "copy-editing": {
+    "size": 22850,
+    "files": 8,
+    "sha256": "b7b8a55ed8dc528125ec912df8be101b5e19446b463b4cccf5e6af8e04e40669"
+  },
+  "copywriting": {
+    "size": 34241,
+    "files": 8,
+    "sha256": "4d4b31261026d245586f7c7452c165b0fee115b2b4c4a612034a69284792b88a"
+  },
+  "frontend-design": {
+    "size": 8711,
+    "files": 3,
+    "sha256": "73a3e56094bf10b598c8364d12e466bc6ca68cfc71a47cb070fcdd37f57739a1"
+  },
+  "json-canvas": {
+    "size": 6103,
+    "files": 4,
+    "sha256": "381ad37b742e038d1838cc6eb0a2499ec2ae22367a0104ecfa24cd87e53fd7ac"
+  },
+  "mcp-builder": {
+    "size": 56774,
+    "files": 12,
+    "sha256": "995441601cb4219cd16c82e02f80c90f5509141e0c5dfa2b8d893ec3172872f4"
+  },
+  "obsidian-bases": {
+    "size": 10351,
+    "files": 4,
+    "sha256": "2ed8caf912865a734d4fa335e9327397d8d21cd5cba0d2248320fa2bb456ce61"
+  },
+  "obsidian-markdown": {
+    "size": 6854,
+    "files": 6,
+    "sha256": "635a4172f4965f19e0f69ce85af7d238fbe9609046473e1de03debed79ce595a"
+  },
+  "skill-creator": {
+    "size": 74855,
+    "files": 19,
+    "sha256": "c00ea5c219ebf96965c574e917aeeb15a443781bb9e89a1cf89613a555ec8c7e"
+  },
+  "systematic-debugging": {
+    "size": 14242,
+    "files": 8,
+    "sha256": "c3dd9719f3eb0bd3e9c8e2b41ed02e2d61068b8e5fdf721edc1bd5fbde6891b6"
+  },
+  "test-driven-development": {
+    "size": 9419,
+    "files": 4,
+    "sha256": "9046c566c4da4e1f555b4a6113c84ed55d3fc655375de4c40a222bda5569d639"
+  },
+  "vercel-react-best-practices": {
+    "size": 105979,
+    "files": 81,
+    "sha256": "3d6cd9c79a10758659265eb6430ea6ad50d289aa2ee14168f03ad4bcbdef0f74"
+  },
+  "web-design-guidelines": {
+    "size": 11420,
+    "files": 7,
+    "sha256": "bdc1e07a9bc39890e3ac6adfbe41a804133337d1f69f54da1e3c9febfaa6f6dd"
+  },
+  "webapp-testing": {
+    "size": 10135,
+    "files": 7,
+    "sha256": "c8ddaf56b4554608c0f3f1720cc46bbc12008a239304ab72a6b01727c738e873"
+  },
+  "writing-plans": {
+    "size": 5754,
+    "files": 3,
+    "sha256": "12d2ea236286ce777a3fae6a04477cfba35f3b30b7fa98e45a7896bceb4fdc16"
+  }
+}
