@@ -4,6 +4,7 @@ import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 import downloads from '../src/downloads.json' with { type: 'json' }
 import product from '../src/flows/product.json' with { type: 'json' }
+import archify from '../catalog/archify.json' with { type: 'json' }
 
 let browser, server, base
 before(async () => {
@@ -78,19 +79,25 @@ function checkPackages(text, ids) {
   )
   for (const id of ids) assert.ok(text.includes(downloads[id].sha256), id)
   assert.doesNotMatch(text, /localhost|127\.0\.0\.1/)
+  // An upstream source URL can legitimately contain a vendor-specific directory.
+  const instructions = text.replace(/https?:\/\/\S+/g, '')
+  assert.doesNotMatch(instructions, /\b(?:Codex|Claude|Gemini|GPT)\b|\.(?:agents|claude)\/skills\//i)
+  assert.match(instructions, /项目级|项目内/)
+  assert.match(instructions, /对话|聊天/)
+  assert.match(instructions, /权限/)
+  assert.match(instructions, /复用|沿用/)
+  assert.match(instructions, /覆盖|冲突/)
 }
 
-test('技能卡和详情直接复制同一项的安装信息，兼顾两种项目目录和已有技能', async (t) => {
+test('技能卡和详情复制同一份通用说明，含项目识别、已有技能处理和纯对话示例', async (t) => {
   const page = await open(t, '#/')
   const link = page.locator('.card a[href="#/skill/archify"]')
   const card = page.locator('.card').filter({ has: page.locator('a[href="#/skill/archify"]') })
   const text = await copy(card)
   checkPackages(text, ['archify'])
-  for (const path of ['.agents/skills/', '.claude/skills/']) assert.ok(text.includes(path))
-  assert.match(text, /复用|沿用/)
-  assert.match(text, /覆盖|冲突/)
+  assert.ok(text.includes(archify.example))
   await link.click()
-  checkPackages(await copy(page.locator('.story')), ['archify'])
+  assert.equal(await copy(page.locator('.story')), text)
 })
 
 test('Archify PR 带上依赖包，漫剧老李保留多目录套装入口', async (t) => {
@@ -118,7 +125,7 @@ test('角色单项复制遇到剪贴板拒绝，仍能在对话框中获取完�
   await fallback.waitFor({ state: 'hidden' })
 })
 
-test('手机端组合提示词随步骤替换、跳过和客户端变化，只包含所选包及交接', async (t) => {
+test('手机端无需选择客户端，组合提示词随步骤替换和跳过变化，只包含所选包及交接', async (t) => {
   const page = await open(t, '#/flows/product', {
     viewport: { width: 375, height: 812 },
     isMobile: true,
@@ -130,13 +137,12 @@ test('手机端组合提示词随步骤替换、跳过和客户端变化，只�
     initial,
     product.steps.map((s) => s.choices[0].id),
   )
-  assert.ok(initial.includes('.agents/skills/') && !initial.includes('.claude/skills/'))
+  assert.equal(await bundle.locator('select, .client, .mobile-client').count(), 0)
 
   const stages = page.locator('.stage')
   const skipped = product.steps.findIndex((s) => s.optional)
   await stages.first().locator('.choices button').nth(1).click()
   await stages.nth(skipped).locator('.optional').click()
-  await page.getByRole('combobox', { name: '组合导入工具' }).selectOption('Claude Code')
   const selected = product.steps.filter((_, i) => i !== skipped)
   const choices = selected.map((s, i) => s.choices[i === 0 ? 1 : 0])
   const text = await copy(bundle)
@@ -144,7 +150,7 @@ test('手机端组合提示词随步骤替换、跳过和客户端变化，只�
     text,
     choices.map((c) => c.id),
   )
-  assert.ok(text.includes('.claude/skills/') && !text.includes('.agents/skills/'))
+  assert.equal(await bundle.locator('.install-preview').textContent(), text)
   for (const s of selected) assert.ok(text.includes(s.title), s.title)
   assert.ok(text.includes(choices[0].handoff))
 })
@@ -183,15 +189,33 @@ test('研发工具可从搜索进入，远程接入、隔离 CLI 和技能安装
   assert.equal(await search.inputValue(), 'context7')
 })
 
-test('角色主线排除可选步骤，详情按手动切换的客户端更新安装词', async (t) => {
+test('角色主线排除可选步骤，技能详情无需选择客户端即可取得配套依赖', async (t) => {
   const page = await open(t, '#/roles/product')
   checkPackages(
     await copy(page.locator('.role-install')),
     product.steps.filter((s) => !s.optional).map((s) => s.choices[0].id),
   )
   await page.goto(base + '#/skill/blender-camera-framing')
-  await page.locator('.installer button').filter({ hasText: 'Claude Code' }).click()
   const text = await copy(page.locator('.story'))
-  assert.ok(text.includes('.claude/skills/') && !text.includes('.agents/skills/'))
+  assert.equal(await page.locator('.installer .client, .installer select').count(), 0)
   checkPackages(text, ['blender-core', 'blender-camera-framing'])
+})
+
+test('全部技能卡片的通用提示词均包含匹配的公开包、校验值与无安装权限时的用法', async (t) => {
+  const page = await open(t, '#/')
+  await page.locator('.card .ai-install').first().waitFor()
+  const prompts = await page.locator('.card').evaluateAll((cards) =>
+    cards.map((card) => {
+      window.installText = ''
+      card.querySelector('.ai-install').click()
+      return [card.querySelector('h2 a').hash.split('/').at(-1), window.installText]
+    }),
+  )
+  const dependencies = { 'archify-pr': ['archify'], 'blender-camera-framing': ['blender-core'] }
+  assert.deepEqual(prompts.map(([id]) => id).sort(), Object.keys(downloads).sort())
+  for (const [id, text] of prompts) {
+    checkPackages(text, [id, ...(dependencies[id] ?? [])])
+    assert.match(text, /跳过安装/)
+    assert.match(text, /示例/)
+  }
 })

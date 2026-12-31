@@ -14,6 +14,7 @@ import { developerTools } from '../developerTools'
 import { roles, type Role } from '../roles'
 import { repository } from '../catalog'
 import InstallButton from './InstallButton.vue'
+import { stepPrompt } from '../flows'
 import { flowInstallation } from '../installation'
 import SkillIcon from './SkillIcon.vue'
 const props = defineProps<{ role: Role }>()
@@ -39,9 +40,7 @@ const step = computed(() => props.role.flow.steps[active.value])
 const current = computed(() => step.value.choices[0])
 const review = computed(
   () =>
-    props.role.models.map(([name, task]) => name + '\n' + task).join('\n\n') +
-    '\n\n' +
-    props.role.check,
+    props.role.tasks.map(([name, task]) => name + '\n' + task).join('\n\n') + '\n\n' + props.role.check,
 )
 </script>
 
@@ -116,8 +115,8 @@ const review = computed(
             </p>
             <details :key="current.id">
               <summary>查看示例指令</summary>
-              <p>{{ current.prompt }}</p>
-              <button class="text-link" @click="$emit('copy', current.prompt)">
+              <p>{{ stepPrompt(current) }}</p>
+              <button class="text-link" @click="$emit('copy', stepPrompt(current))">
                 <Copy :size="15" />复制本步示例
               </button>
             </details>
@@ -128,9 +127,9 @@ const review = computed(
           </div>
         </section>
         <section class="model-box">
-          <h2><MessagesSquare />模型分工建议</h2>
-          <p>可以换模型交叉检查，也可以用同一个模型分两次会话完成。</p>
-          <div v-for="[title, task] of role.models" :key="title">
+          <h2><MessagesSquare />任务分工建议</h2>
+          <p>用一个 AI 分步完成即可。需要独立复核时，再开一个对话。</p>
+          <div v-for="[title, task] of role.tasks" :key="title">
             <h3>{{ title }}</h3>
             <p>{{ task }}</p>
           </div>
@@ -139,7 +138,7 @@ const review = computed(
           <button class="text-link" @click="$emit('copy', review)">
             <Copy :size="15" />复制分工说明
           </button>
-          <small>模型仅为搭配示例。组合包不含模型，不会自动传递材料。使用前先脱敏。</small>
+          <small>交接时只提供必要的材料，先去除敏感信息。</small>
         </section>
       </div>
       <section v-if="role.id === 'product'" class="trial">

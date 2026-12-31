@@ -12,7 +12,7 @@ import {
   LoaderCircle,
   RotateCcw,
 } from '@lucide/vue'
-import { flows, clients, type Flow, type Choice, type Selection } from '../flows'
+import { flows, startPrompt, stepPrompt, type Flow, type Choice, type Selection } from '../flows'
 import InstallButton from './InstallButton.vue'
 import { flowInstallation } from '../installation'
 import SkillIcon from './SkillIcon.vue'
@@ -21,6 +21,7 @@ defineEmits<{ copy: [text: string] }>()
 const flow = props.flow
 const key = 'ai-skills:flow:v1:' + flow.id
 const defaults = flow.steps.map((step) => step.choices[0].id)
+const persisted = ref(true)
 function read() {
   try {
     const saved = JSON.parse(localStorage.getItem(key) || '{}')
@@ -29,48 +30,45 @@ function read() {
       if (id === '' && step.optional) return ''
       return step.choices.some((c) => c.id === id) ? id : defaults[i]
     })
-    return { ids, client: clients.find((c) => c.name === saved.client)?.name || clients[0].name }
+    // Older preferences also stored a target tool. Keep only the validated steps.
+    if (Object.hasOwn(saved, 'client')) save(ids)
+    return ids
   } catch {
-    return { ids: [...defaults], client: clients[0].name }
+    return [...defaults]
   }
 }
-const settings = ref(read())
-const client = computed(() => clients.find((c) => c.name === settings.value.client)!)
+function save(ids: string[]) {
+  try {
+    localStorage.setItem(key, JSON.stringify({ ids }))
+    persisted.value = true
+  } catch {
+    persisted.value = false
+  }
+}
+const ids = ref(read())
 const current = computed(() =>
-  flow.steps.map((step, i) => step.choices.find((c) => c.id === settings.value.ids[i])),
+  flow.steps.map((step, i) => step.choices.find((c) => c.id === ids.value[i])),
 )
 const selection = computed<Selection>(() =>
   current.value.flatMap((choice, i) => (choice ? [{ title: flow.steps[i].title, choice }] : [])),
 )
-const installPrompt = computed(() => flowInstallation(flow, client.value, selection.value))
-const starter = computed(
-  () =>
-    client.value.prefix +
-    selection.value[0].choice.id +
-    ' 请先读项目根目录的《流程指南.md》。我要完成「' +
-    flow.title +
-    '」，请核对我的材料与依赖，问清缺失条件后只做第一步。每步列出交付文件，等我确认再继续。不要覆盖原件、上传材料或调用付费服务。',
-)
-const dirty = computed(() => settings.value.ids.some((id, i) => id !== defaults[i]))
+const installPrompt = computed(() => flowInstallation(flow, selection.value))
+const starter = computed(() => startPrompt(flow, selection.value))
+const dirty = computed(() => ids.value.some((id, i) => id !== defaults[i]))
 const busy = ref(false)
 const message = ref('')
 const error = ref(false)
-const persisted = ref(true)
 watch(
-  settings,
+  ids,
   (value) => {
     message.value = ''
-    try {
-      localStorage.setItem(key, JSON.stringify(value))
-    } catch {
-      persisted.value = false
-    }
+    save(value)
   },
   { deep: true },
 )
 
 function select(i: number, choice?: Choice) {
-  if (!busy.value) settings.value.ids[i] = choice?.id ?? ''
+  if (!busy.value) ids.value[i] = choice?.id ?? ''
 }
 let controller: AbortController | undefined
 onUnmounted(() => controller?.abort())
@@ -84,7 +82,7 @@ async function download() {
   try {
     const { bundle } = await import('../bundle')
     if (signal.aborted) return
-    const { filename, blob } = await bundle(flow, selection.value, client.value, starter.value, signal)
+    const { filename, blob } = await bundle(flow, selection.value, signal)
     if (signal.aborted) return
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -137,7 +135,7 @@ async function download() {
           </h2>
           <p>{{ flow.prepare }}</p>
           <a class="text-link role-guide-link" :href="'#/roles/' + flow.id"
-            >{{ flow.role }} · 查看单项用法与模型分工</a
+            >{{ flow.role }} · 查看单项用法与分工建议</a
           >
         </header>
         <div
@@ -192,13 +190,8 @@ async function download() {
               <details :key="current[i]!.id">
                 <summary>示例指令 <ChevronDown :size="14" /></summary>
                 <div class="prompt">
-                  <p>
-                    <b>{{ client.prefix + current[i]!.id }}</b> {{ current[i]!.prompt }}
-                  </p>
-                  <button
-                    class="text-link"
-                    @click="$emit('copy', client.prefix + current[i]!.id + ' ' + current[i]!.prompt)"
-                  >
+                  <p>{{ stepPrompt(current[i]!) }}</p>
+                  <button class="text-link" @click="$emit('copy', stepPrompt(current[i]!))">
                     <Copy :size="14" />复制指令
                   </button>
                 </div>
@@ -220,12 +213,7 @@ async function download() {
             <h2>
               我的组合<small>{{ selection.length }} 个技能</small>
             </h2>
-            <button
-              v-if="dirty"
-              class="text-link"
-              :disabled="busy"
-              @click="settings.ids = [...defaults]"
-            >
+            <button v-if="dirty" class="text-link" :disabled="busy" @click="ids = [...defaults]">
               <RotateCcw :size="14" />恢复默认
             </button>
           </div>
@@ -236,24 +224,8 @@ async function download() {
               /></a>
             </li>
           </ol>
-          <div class="client" role="group" aria-label="选择导入工具">
-            <button
-              v-for="c in clients"
-              :key="c.name"
-              :disabled="busy"
-              :aria-pressed="client.name === c.name"
-              @click="settings.client = c.name"
-            >
-              {{ c.name }}
-            </button>
-          </div>
           <div class="mobile-bar">
-            <label class="mobile-client">
-              {{ client.name }}<ChevronDown :size="14" /> · {{ selection.length }} 项
-              <select aria-label="组合导入工具" v-model="settings.client" :disabled="busy">
-                <option v-for="c in clients" :key="c.name">{{ c.name }}</option>
-              </select>
-            </label>
+            <span class="mobile-count">已选 {{ selection.length }} 项</span>
             <InstallButton :prompt="installPrompt" :disabled="busy" />
             <button
               class="btn secondary zip-action"
@@ -267,10 +239,7 @@ async function download() {
             </button>
             <p v-if="message" class="result" :class="{ error }" role="status">{{ message }}</p>
           </div>
-          <p class="note">
-            粘贴到 {{ client.name }} 的项目对话中，AI
-            会先查重，再按当前选择补齐。冲突项保留原样，等你确认。
-          </p>
+          <p class="note">粘贴到常用的 AI 对话中。支持安装时先查重、再补齐，只能聊天时给出分步用法。</p>
           <details class="launch">
             <summary><FileText :size="16" />查看安装提示词 <ChevronDown :size="14" /></summary>
             <pre class="install-preview">{{ installPrompt }}</pre>
@@ -278,8 +247,9 @@ async function download() {
           <details class="launch">
             <summary><FileText :size="16" />手动导入 ZIP 与开始 <ChevronDown :size="14" /></summary>
             <p>
-              解压到空目录，审阅隐藏目录 <code>{{ client.folder }}</code> 中的技能和脚本。用
-              {{ client.name }} 打开包含《流程指南.md》的项目文件夹，新建会话。
+              解压到空目录，先读《流程指南.md》。检查
+              <code>skills/</code>
+              下的技能和脚本，按当前工具的项目规则导入所需子目录。只用对话时，可直接复制指南中的示例。
             </p>
             <div class="prompt">
               <p>{{ starter }}</p>
@@ -654,7 +624,7 @@ ul li + li {
 ul li::marker {
   color: #b87940;
 }
-.mobile-client {
+.mobile-count {
   display: none;
 }
 @media (min-width: 941px) {
@@ -712,23 +682,12 @@ ul li::marker {
     padding: 10px 4% calc(10px + env(safe-area-inset-bottom));
     flex-wrap: wrap;
   }
-  .mobile-client {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    position: relative;
-    font-weight: 600;
-    font-size: 13px;
-    min-height: 38px;
-  }
-  .mobile-client select {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    opacity: 0;
-  }
-  .mobile-client:focus-within {
-    outline: 2px solid var(--blue);
+  .mobile-count {
+    display: inline;
+    font-size: 14px;
+    color: #465c79;
+    font-weight: 550;
+    white-space: nowrap;
   }
   .mobile-bar .btn {
     width: auto;
@@ -739,6 +698,8 @@ ul li::marker {
     gap: 6px;
   }
   .mobile-bar .ai-install {
+    flex: 1;
+    max-width: 380px;
     margin-left: auto;
     padding: 0 10px;
     gap: 5px;
@@ -766,7 +727,7 @@ ul li::marker {
     padding: 0 6px;
     font-size: 13px;
   }
-  .mobile-client {
+  .mobile-count {
     font-size: 12px;
   }
   .mobile-bar {
@@ -847,10 +808,6 @@ ul li::marker {
   }
   .mobile-bar .ai-install :deep(svg) {
     display: none;
-  }
-  .mobile-client {
-    font-size: 11px;
-    gap: 2px;
   }
 }
 

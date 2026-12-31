@@ -4,12 +4,12 @@
 
 ### 在工程副本旁检查环境
 
-以下示例假设技能已放入项目的 `.agents/skills/`，本机有可用的 Blender 和 Python 3。先审阅脚本，再在测试项目运行。
+本机需要可用的 Blender 和 Python 3。先审阅脚本，在测试目录中将 `blender-core/` 与 `shot-copy.blend` 放在同一级，从该测试目录执行。
 
 ```sh
-python3 .agents/skills/blender-core/scripts/run_in_blender.py --which
-python3 .agents/skills/blender-core/scripts/run_in_blender.py --list
-python3 .agents/skills/blender-core/scripts/run_in_blender.py --blend shot-copy.blend --tool env_report -- --limit 20
+python3 blender-core/scripts/run_in_blender.py --which
+python3 blender-core/scripts/run_in_blender.py --list
+python3 blender-core/scripts/run_in_blender.py --blend shot-copy.blend --tool env_report -- --limit 20
 ```
 
 | 先核对 | 常见误判 |

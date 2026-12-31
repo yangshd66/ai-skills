@@ -20,8 +20,8 @@ const name = computed(() => props.label || '复制 AI 安装提示词')
     class="btn ai-install"
     :class="{ compact }"
     :aria-label="compact && skill ? name + ' · ' + skill.displayName : name"
-    :title="name + '，粘贴到项目中的 AI 对话，先查重再补齐'"
-    @click="copy(text, '提示词已复制，请粘贴到项目的 AI 对话中')"
+    :title="name + '，粘贴到常用 AI，先查重再补齐'"
+    @click="copy(text, '已复制，粘贴到常用的 AI 对话中即可')"
   >
     <Sparkle :size="compact ? 14 : 16" fill="currentColor" :stroke-width="1.4" aria-hidden="true" />
     <span>{{ compact ? 'AI 安装' : name }}</span>

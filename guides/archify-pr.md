@@ -18,7 +18,7 @@
 
 使用「复制 AI 安装提示词」，把内容交给能操作项目目录的助手。优先复用已有的主技能，缺少时再补齐。若团队已有自定义的评审技能，保留它负责检查与结论，只让 Archify PR 补充本地图稿。
 
-手动下载时，本站的增强包只含 `archify-pr/`。建议将它和主技能的 `archify/` 放在同一个技能目录下，避免两层同名文件夹。Codex 项目使用 `.agents/skills/`，Claude Code 项目使用 `.claude/skills/`。
+手动下载时，本站的增强包只含 `archify-pr/`。建议将它和主技能的 `archify/` 放在同一个技能目录下，避免两层同名文件夹。请按当前工具的项目规则确定位置，先检查能否复用已有核心。
 
 1. 确认主技能中有 `bin/archify.mjs` 和 `references/pr-review.md`。若已指定 `ARCHIFY_BIN`，先核对它指向的文件，该项优先于同级目录及全局安装。
 2. 审阅脚本后，从技能目录运行 `node archify-pr/bin/archify-pr.mjs --review-guide`。它会打印实际找到的主技能评审指南路径，这一步无需打开远程仓库。

@@ -154,14 +154,18 @@ test('阅读 Archify 实操表格，核对下载教程原文、安装目录和 Z
   assert.ok(await page.locator('.step').count())
   const guide = await download(page, /下载教程 MD/, 'archify-guide.md')
   assert.deepEqual(guide, await readFile(new URL('../guides/archify.md', import.meta.url)))
-  const path = page.getByTitle('复制入口路径')
-  assert.equal(await path.innerText(), '.agents/skills/archify/SKILL.md')
-  await button(page, 'Claude Code').click()
-  assert.equal(await path.innerText(), '.claude/skills/archify/SKILL.md')
+  const path = page.locator('.installer .snippet')
+  assert.equal(await path.innerText(), 'archify/SKILL.md')
+  assert.equal(await page.locator('.installer .client, .installer select').count(), 0)
   const content = await download(page, /下载 ZIP/, 'archify.zip')
   assert.equal(createHash('sha256').update(content).digest('hex'), downloads.archify.sha256)
   await link(page, '安装指南').click()
   await page.getByRole('heading', { name: '安装指南', level: 1 }).waitFor()
+  assert.doesNotMatch(
+    await page.locator('.guide .story').innerText(),
+    /Codex|Claude Code|\.(?:agents|claude)\/skills\//,
+  )
+  assert.equal(await page.locator('.guide .installer .snippet').innerText(), 'frontend-design/SKILL.md')
 })
 
 test('文件预览校验后可只读浏览 SKILL.md、脚本和许可', async (t) => {

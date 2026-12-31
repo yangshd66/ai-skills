@@ -60,8 +60,17 @@ export const flows = scenarios.map((f) => ({
 export type Flow = (typeof flows)[number]
 export type Choice = Flow['steps'][number]['choices'][number]
 export type Selection = { title: string; choice: Choice }[]
-export const clients = [
-  { name: 'Codex', folder: '.agents/skills/', prefix: '$' },
-  { name: 'Claude Code', folder: '.claude/skills/', prefix: '/' },
-]
-export type Client = (typeof clients)[number]
+
+export function stepPrompt(choice: Choice) {
+  return '优先使用「' + choice.id + '」技能。若不可用，请按以下要求处理，说明能力限制。' + choice.prompt
+}
+
+export function startPrompt(flow: Flow, steps: Selection) {
+  return (
+    '我要完成「' +
+    flow.title +
+    '」。请先读《流程指南.md》，从「' +
+    steps[0].choice.id +
+    '」开始。优先复用已安装的技能，也可以参考解压目录中 skills/ 下的对应说明。请先核对材料和依赖，缺少权限或文件时说明限制。只做第一步，列出结果后等我确认。不要覆盖原件、上传材料或调用付费服务。'
+  )
+}

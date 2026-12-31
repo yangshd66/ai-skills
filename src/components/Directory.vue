@@ -268,7 +268,7 @@ const heading = computed(() =>
           class="install-tip"
           v-if="!terms.length && !category && !ranking && !latest && !promoted && !favorites"
           href="#/guide"
-          >点「AI 安装」复制提示词，粘贴到项目对话即可</a
+          >点「AI 安装」复制提示词，粘贴到常用 AI 即可</a
         >
         <div v-if="results.length || !toolMatches.length" class="tools">
           <label v-if="!ranking" class="order"

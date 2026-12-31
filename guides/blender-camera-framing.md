@@ -6,10 +6,10 @@
 
 1080 × 1920 的竖屏，下方要留 192 像素，即高度的 10%。坐标原点在左下角。左右和上方留 5%，所以安全区依次是 `0.05 0.10 0.95 0.95`。
 
-在测试副本中，核对名称和脚本后可按下例检查。假设两个包都放在项目的 `.agents/skills/` 下。
+先审阅脚本。在测试目录中将两个技能文件夹与 `shot-copy.blend` 放在同一级，从该目录执行。
 
 ```sh
-python3 .agents/skills/blender-core/scripts/run_in_blender.py --blend shot-copy.blend --tool camera_frame --require-pass -- --objects Letter --camera Main --frames 1-96 --safe 0.05 0.10 0.95 0.95
+python3 blender-core/scripts/run_in_blender.py --blend shot-copy.blend --tool camera_frame --require-pass -- --objects Letter --camera Main --frames 1-96 --safe 0.05 0.10 0.95 0.95
 ```
 
 | 报告字段 | 用途 |

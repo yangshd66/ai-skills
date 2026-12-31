@@ -18,8 +18,7 @@ const button = (container, name) => container.getByRole('button', { name, exact:
 const scenario = (page, flow) =>
   page.locator('.scenarios').getByRole('link', { name: flow.title, exact: true })
 const defaults = (flow) => flow.steps.map((step) => step.choices[0])
-const codex = { name: 'Codex', suffix: 'codex', folder: '.agents/skills/', prefix: '$' }
-const claude = { name: 'Claude Code', suffix: 'claude', folder: '.claude/skills/', prefix: '/' }
+const clientSpecific = /\b(?:Codex|Claude|Gemini|GPT)\b|\.(?:agents|claude)\/skills\//i
 let browser, server, base
 
 before(async () => {
@@ -43,6 +42,11 @@ async function openFlows(t, options = {}) {
     return route.abort()
   })
   page.on('pageerror', (error) => errors.push(error.message))
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (text) => (window.copied = text) },
+    })
+  })
   t.after(async () => {
     await page.close()
     assert.deepEqual(errors, [])
@@ -67,6 +71,8 @@ async function checkSelection(page, flow, choices) {
     choices.map((c) => c.handoff),
   )
   assert.deepEqual(await page.locator('.conflicts li').allTextContents(), flow.warnings)
+  assert.equal(await page.locator('.bundle .client, .bundle select, .bundle .mobile-client').count(), 0)
+  assert.doesNotMatch(await page.locator('.bundle').textContent(), clientSpecific)
 }
 
 test('切换五套流程，手机端可跳过、加入、替换与恢复，刷新及返回保留各自选择', async (t) => {
@@ -89,20 +95,14 @@ test('切换五套流程，手机端可跳过、加入、替换与恢复，刷�
   )
   await button(optional, '加入组合').click()
   await checkSelection(page, novel, modified)
-  await button(page, claude.name).click()
   await page.reload()
   await checkSelection(page, novel, modified)
-  assert.equal(await button(page, claude.name).getAttribute('aria-pressed'), 'true')
   await first.locator('.stage-links a').click()
   await page.getByRole('link', { name: '返回流程推荐' }).click()
   await checkSelection(page, novel, modified)
   for (const flow of [...flows.slice(1), novel]) {
     await scenario(page, flow).click()
     await checkSelection(page, flow, flow === novel ? modified : defaults(flow))
-    assert.equal(
-      await button(page, flow === novel ? claude.name : codex.name).getAttribute('aria-pressed'),
-      'true',
-    )
     await page.evaluate(() => document.fonts.ready)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 375, flow.id)
   }
@@ -111,13 +111,12 @@ test('切换五套流程，手机端可跳过、加入、替换与恢复，刷�
   await checkSelection(page, novel, defaults(novel))
 })
 
-test('产品与研发共用需求入口时，手机端的替换、选配与客户端选择互相独立', async (t) => {
+test('产品与研发共用需求入口时，手机端的替换与选配互相独立', async (t) => {
   const page = await openFlows(t, {
     viewport: { width: 360, height: 780 },
     isMobile: true,
     hasTouch: true,
   })
-  const client = page.getByRole('combobox', { name: '组合导入工具' })
   const stage = (index) => page.locator('.stage').nth(index)
   const skipped = product.steps.findIndex((step) => step.optional)
   const productChoices = defaults(product)
@@ -127,11 +126,9 @@ test('产品与研发共用需求入口时，手机端的替换、选配与客�
   await checkSelection(page, product, defaults(product))
   await stage(0).locator('.choices button').nth(1).click()
   await button(stage(skipped), '跳过此步').click()
-  await client.selectOption(claude.name)
   await checkSelection(page, product, productChoices)
   await scenario(page, developer).click()
   await checkSelection(page, developer, defaults(developer))
-  assert.equal(await client.inputValue(), codex.name)
   const debug = developer.steps.findIndex((step) =>
     step.choices.some((choice) => choice.id === 'systematic-debugging'),
   )
@@ -146,30 +143,74 @@ test('产品与研发共用需求入口时，手机端的替换、选配与客�
   await checkSelection(page, developer, defaults(developer))
   await scenario(page, product).click()
   await checkSelection(page, product, productChoices)
-  assert.equal(await client.inputValue(), claude.name)
-  await checkBundle(page, product, claude, productChoices)
+  await checkBundle(page, product, productChoices)
 })
 
-async function checkBundle(page, flow, client, choices) {
+test('旧版客户端偏好清除后，替换和跳过的步骤在刷新及通用包中保持一致', async (t) => {
+  const page = await openFlows(t)
+  const key = 'ai-skills:flow:v1:' + product.id
+  const ids = defaults(product).map((c) => c.id)
+  const skipped = product.steps.findIndex((s) => s.optional)
+  ids[0] = product.steps[0].choices[1].id
+  ids[skipped] = ''
+  await page.evaluate(
+    ({ key, ids }) => localStorage.setItem(key, JSON.stringify({ ids, client: 'Claude Code' })),
+    { key, ids },
+  )
+  await scenario(page, product).click()
+  const choices = product.steps.flatMap((s, i) => s.choices.filter((c) => c.id === ids[i]))
+  await checkSelection(page, product, choices)
+  const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key)
+  assert.deepEqual(stored.ids, ids)
+  assert.ok(!Object.hasOwn(stored, 'client'))
+  await page.reload()
+  await checkSelection(page, product, choices)
+  await checkBundle(page, product, choices)
+})
+
+async function copyInstruction(page, section, id) {
+  const prompt = section.locator('.prompt')
+  await section.locator('summary').click()
+  await page.evaluate(() => (window.copied = ''))
+  await prompt.locator('button').click()
+  const copied = await page.evaluate(() => window.copied)
+  assert.equal(copied, await prompt.locator('p').innerText())
+  assert.ok(copied.includes(id))
+  assert.match(copied, /\p{Script=Han}/u)
+  assert.doesNotMatch(copied, clientSpecific)
+  assert.ok(!copied.includes('$' + id) && !copied.includes('/' + id + ' '))
+  return copied
+}
+
+test('切换步骤后，复制的示例和开工指令使用当前技能名称及自然语言', async (t) => {
+  const page = await openFlows(t)
+  const step = page.locator('.stage').first()
+  await step.locator('.choices button').last().click()
+  const choice = novel.steps[0].choices.at(-1)
+  const example = await copyInstruction(page, step.locator('.stage-links details'), choice.id)
+  assert.ok(example.includes(choice.prompt))
+  const start = page.locator('.bundle details').filter({ has: page.locator('.prompt') })
+  const starter = await copyInstruction(page, start, choice.id)
+  assert.ok(starter.includes(novel.title))
+})
+
+async function checkBundle(page, flow, choices) {
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     button(page, '下载组合 ZIP').click(),
   ])
-  const name = 'ai-skills-' + flow.id + '-' + client.suffix
+  const name = 'ai-skills-' + flow.id
   assert.equal(download.suggestedFilename(), name + '.zip')
   const contents = unzipSync(await readFile(await download.path()))
   const root = name + '/'
   const expected = new Set([root + '流程指南.md'])
   const guide = strFromU8(contents[root + '流程指南.md'])
-  assert.ok(guide.includes('模型分工参考'))
-  for (const text of [
-    flow.title,
-    flow.prepare,
-    flow.finish,
-    ...flow.warnings,
-    client.name,
-    client.folder,
-  ]) {
+  assert.doesNotMatch(guide, clientSpecific)
+  const starter = await page.locator('.bundle .prompt p').textContent()
+  const examples = await page.locator('.stage-links .prompt p').allTextContents()
+  assert.equal(examples.length, choices.length)
+  for (const prompt of [starter, ...examples]) assert.ok(guide.includes(prompt), prompt)
+  for (const text of [flow.title, flow.prepare, flow.finish, ...flow.warnings, '分工建议', 'skills/']) {
     assert.ok(guide.includes(text), text)
   }
   const template = root + flow.template + '.md'
@@ -190,7 +231,7 @@ async function checkBundle(page, flow, client, choices) {
     )
     for (const [key, value] of Object.entries(originals)) {
       if (key.endsWith('/')) continue
-      const path = root + client.folder + key
+      const path = root + 'skills/' + key
       expected.add(path)
       assert.deepEqual(contents[path], value, path)
     }
@@ -201,28 +242,30 @@ async function checkBundle(page, flow, client, choices) {
       strFromU8(contents[root + tutorial]),
       original.replaceAll('](#/skill/', '](https://yangshd66.github.io/ai-skills/#/skill/'),
     )
-    for (const text of [handoff, client.prefix + id + ' ' + prompt, tutorial, downloads[id].sha256]) {
+    for (const text of [handoff, prompt, tutorial, downloads[id].sha256]) {
       assert.ok(guide.includes(text), text)
     }
+    const instruction = examples.find((text) => text.includes(prompt))
+    assert.ok(instruction?.includes(id), id)
+    assert.ok(!instruction.includes('$' + id) && !instruction.includes('/' + id))
   }
   assert.deepEqual(new Set(Object.keys(contents).filter((key) => !key.endsWith('/'))), expected)
 }
 
-test('Codex 默认包和 Claude Code 自选包的技能目录、许可、教程、指令和任务模板与选择一致', async (t) => {
+test('通用 ZIP 的技能目录、许可、教程、指令和任务模板与默认及自选步骤一致', async (t) => {
   const page = await openFlows(t)
   for (const flow of flows) {
     await scenario(page, flow).click()
     await checkSelection(page, flow, defaults(flow))
-    await checkBundle(page, flow, codex, defaults(flow))
+    await checkBundle(page, flow, defaults(flow))
     for (const [i, step] of flow.steps.entries()) {
       const stage = page.locator('.stage').nth(i)
       if (step.optional) await button(stage, '跳过此步').click()
       else if (step.choices.length > 1) await stage.locator('.choices button').last().click()
     }
-    await button(page, claude.name).click()
     const choices = flow.steps.filter((step) => !step.optional).map((step) => step.choices.at(-1))
     await checkSelection(page, flow, choices)
-    await checkBundle(page, flow, claude, choices)
+    await checkBundle(page, flow, choices)
   }
 })
 
@@ -247,7 +290,7 @@ test('单个技能的 ZIP 长度正确但校验值异常时停止下载，保留
   assert.match(await error.innerText(), /校验/)
   assert.equal(count, 0)
   await checkSelection(page, novel, choices)
-  await checkBundle(page, novel, codex, choices)
+  await checkBundle(page, novel, choices)
   assert.equal(count, 1)
   assert.equal(await error.count(), 0)
 })
@@ -272,6 +315,7 @@ test('角色指南支持独立学习、切换组合步骤、返回和查看按�
   for (const flow of flows) {
     await scope.locator('.role-nav a[href="#/roles/' + flow.id + '"]').click()
     await scope.locator('a.primary[href="#/flows/' + flow.id + '"]').waitFor()
+    assert.doesNotMatch(await scope.locator('.model-box').textContent(), clientSpecific)
     assert.equal(
       await scope.locator('.nodes button.branch').count(),
       flow.steps.filter((s) => s.optional).length,
