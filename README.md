@@ -1,10 +1,78 @@
-# AI Skills
+# AI Skills · 按任务选技能
 
-AI Skills 是一个面向中文用户的开源技能库。按任务挑选技能，复制安装提示词交给 AI，也可以先查看源文件再下载 ZIP。目前收录了 25 个上游仓库的 69 个技能，覆盖 6 个使用场景和 35 个细分任务。
+**[打开技能库](https://yangshd66.github.io/ai-skills/)　·　[按角色看流程](https://yangshd66.github.io/ai-skills/#/roles)　·　[自选组合](https://yangshd66.github.io/ai-skills/#/flows)　·　[人气排行](https://yangshd66.github.io/ai-skills/#/ranking)　·　[推荐新技能](https://github.com/yangshd66/ai-skills/issues/new?template=skill.yml)**
 
-**[浏览技能库](https://yangshd66.github.io/ai-skills/)** · [角色指南](https://yangshd66.github.io/ai-skills/#/roles) · [研发工具](https://yangshd66.github.io/ai-skills/#/tools) · [抖音选品](https://yangshd66.github.io/ai-skills/#/douyin) · [本期上新](https://yangshd66.github.io/ai-skills/#/new) · [人气排行](https://yangshd66.github.io/ai-skills/#/ranking) · [安装指南](https://yangshd66.github.io/ai-skills/#/guide) · [推荐技能](https://github.com/yangshd66/ai-skills/issues/new?template=skill.yml) · [参与维护](CONTRIBUTING.md)
+从 25 个开源仓库选出 69 个技能。先看输入和成品，再决定单独用哪一个、下一步交给谁。点技能名看流程图，**复制 AI 安装提示词**，粘贴给常用的 AI 即可开始。已有的技能会优先复用。
 
-[![AI Skills 首页，按使用场景选择技能并直接下载](.github/preview.webp)](https://yangshd66.github.io/ai-skills/)
+## 推荐单项
+
+| 手头的任务 | 技能与使用演示 | 能拿到什么 | 下载 |
+| --- | --- | --- | --- |
+| 讲清支付回调为什么只发一次货 | [Archify](https://yangshd66.github.io/ai-skills/#/skill/archify) | 可切换异常路径的交互图 | [ZIP](https://yangshd66.github.io/ai-skills/downloads/archify.zip) |
+| 从一句用户反馈里找需求 | [Grill Me](https://yangshd66.github.io/ai-skills/#/skill/grilling) | 首版范围、待确认项和验收例子 | [ZIP](https://yangshd66.github.io/ai-skills/downloads/grilling.zip) |
+| 把故事悬念写进连载首章 | [长篇大纲与连载](https://yangshd66.github.io/ai-skills/#/skill/story-long-write) | 卷纲、章节细纲和伏笔安排 | [ZIP](https://yangshd66.github.io/ai-skills/downloads/story-long-write.zip) |
+| 把一场戏变成可拍的镜头 | [漫剧分镜设计](https://yangshd66.github.io/ai-skills/#/skill/short-drama-storyboard) | 镜头表和首帧绘图提示词 | [ZIP](https://yangshd66.github.io/ai-skills/downloads/short-drama-storyboard.zip) |
+| 搜索偶尔显示上一个词的结果 | [系统化排错](https://yangshd66.github.io/ai-skills/#/skill/systematic-debugging) | 可复现的错误、根因证据和回归用例 | [ZIP](https://yangshd66.github.io/ai-skills/downloads/systematic-debugging.zip) |
+| 合并报名表并核对名额 | [Excel 表格处理](https://yangshd66.github.io/ai-skills/#/skill/xlsx) | 保留原始数据、可重算的工作簿 | [ZIP](https://yangshd66.github.io/ai-skills/downloads/xlsx.zip) |
+
+## 推荐组合
+
+[![五套搭配的输入、技能协作顺序和交付成果。点图进入角色指南。](.github/workflows-preview.svg)](https://yangshd66.github.io/ai-skills/#/roles)
+
+点角色看每一步的示例和替换方案。点「预览与安装」打开下表的推荐组合，可以再改选。**ZIP** 列直接下载对应组合，包含技能、中文教程、流程指南、空白模板及许可。
+
+| 角色流程图 | 推荐技能顺序 | 调整与安装 | 整套下载 |
+| --- | --- | --- | --- |
+| [产品经理](https://yangshd66.github.io/ai-skills/#/roles/product) | Grill Me → Project Goals → Empirical Research | [预览与安装](https://yangshd66.github.io/ai-skills/#/flows/product?steps=grilling,project-goals,empirical-research,-,-) | [ZIP](https://yangshd66.github.io/ai-skills/downloads/sets/ai-skills-product.zip) |
+| [研发工程师](https://yangshd66.github.io/ai-skills/#/roles/developer) | 需求追问 → 测试驱动开发 → 网页自动化测试 | [预览与安装](https://yangshd66.github.io/ai-skills/#/flows/developer?steps=grilling,test-driven-development,-,webapp-testing,-) | [ZIP](https://yangshd66.github.io/ai-skills/downloads/sets/ai-skills-developer.zip) |
+| [小说作者](https://yangshd66.github.io/ai-skills/#/roles/novel) | 长篇连载 → 伏笔审稿 → 语言精修 | [预览与安装](https://yangshd66.github.io/ai-skills/#/flows/novel?steps=story-long-write,story-review,story-deslop,-) | [ZIP](https://yangshd66.github.io/ai-skills/downloads/sets/ai-skills-novel.zip) |
+| [短剧导演](https://yangshd66.github.io/ai-skills/#/roles/drama) | 分集大纲 → 台词本 → 分镜试拍 → 剪辑 → 审片 | [预览与安装](https://yangshd66.github.io/ai-skills/#/flows/drama?steps=novel-outline,novel-script,-,short-drama-storyboard,ffmpeg-skill,short-drama-review) | [ZIP](https://yangshd66.github.io/ai-skills/downloads/sets/ai-skills-drama.zip) |
+| [机械学生](https://yangshd66.github.io/ai-skills/#/roles/mechanical) | PDF 读图 → Excel 核算 → Word 排版 | [预览与安装](https://yangshd66.github.io/ai-skills/#/flows/mechanical?steps=pdf,xlsx,docx,-) | [ZIP](https://yangshd66.github.io/ai-skills/downloads/sets/ai-skills-mechanical.zip) |
+
+[组合包 SHA-256](https://yangshd66.github.io/ai-skills/downloads/sets/SHA256SUMS.txt) · [单项校验清单](src/downloads.json) · [安装指南](https://yangshd66.github.io/ai-skills/#/guide) · [研发工具对照](https://yangshd66.github.io/ai-skills/#/tools)
+
+## 先试一次
+
+假如用户反馈「组合下载失败」，你会直接加自动重试吗？把下面这段复制给常用的 AI，体验产品经理组合的第一轮。只有对话权限也能试。
+
+```text
+有人说「组合下载失败了，我不知道怎么办」。我猜是没看到重试入口。
+先像 Grill Me 一样逐轮追问，每次问一个能改变判断的问题，给出建议并等我回答。
+等我确认后，帮我写一条可复测的目标，底线是校验失败的文件不能进入 ZIP。
+最后设计一个能推翻“所有失败都重试”这个方案的小实验。区分预期和实测，不编造结果。
+```
+
+[看离线试验与结论](docs/goal-study.md) · [查看验收单模板](src/flows/product-template.md) · [查看 Archify 官方交互演示](https://archify.si/cases/explainer/p99-tail-latency.html)
+
+<details>
+<summary><strong>看看成品 · Archify 怎样把慢请求排查做成一张图</strong></summary>
+
+[![Archify 的官方中文示例，用图表解释 P99 延迟变化，再展示排查路径。点击查看交互演示。](public/examples/archify/explainer-p99-zh.png)](https://archify.si/cases/explainer/p99-tail-latency.html)
+
+[原图和来源](https://github.com/tt-a1i/archify/blob/4e9bcf344738873b4ae4601aee8be5a47262ddfa/docs/assets/explainer-p99-zh.png) · [在详情页切换支付回调的三条路径](https://yangshd66.github.io/ai-skills/#/skill/archify) · [中文实操教程](guides/archify.md)
+
+</details>
+
+## 安装与分享
+
+1. **给 AI 安装**　打开单项详情或组合页，点「复制 AI 安装提示词」。提示词会要求助手先核对版本与权限，只补缺项，遇到同名冲突保留本地文件。网站只复制文本，能否安装取决于助手的文件和工具权限。
+2. **手动导入**　下载对应的 ZIP，解压到空目录，先读技能说明、许可和脚本。组合包从 `流程指南.md` 开始，按项目规则导入需要的 `skills/<技能名>/`。外部依赖需另装，拍摄需自备素材或设备，投稿与工程校核由本人完成。
+3. **发给朋友或团队**　技能、角色和组合页都能「复制链接」。展开旁边的箭头，可复制推荐文案或 GitHub Markdown。分享自选组合会保留替换和跳过的步骤。接收者点「存为我的组合」才会改动本机选择。
+4. **推荐整个仓库**　分享 [GitHub 首页](https://github.com/yangshd66/ai-skills) 或 [五套组合分享图](public/share-card.png)。欢迎点 Star、[推荐技能](https://github.com/yangshd66/ai-skills/issues/new?template=skill.yml) 或 [参与维护](CONTRIBUTING.md)。
+
+可直接贴进 README、Issue 或讨论区的 Markdown
+
+```markdown
+[AI Skills 中文技能库](https://github.com/yangshd66/ai-skills) · 看技能流程图、复制安装提示词、下载角色组合
+[小说连载三件套](https://yangshd66.github.io/ai-skills/#/flows/novel?steps=story-long-write,story-review,story-deslop,-) · 起稿 → 核对伏笔 → 精修对白
+```
+
+## 更多资料
+
+[GitHub 近期选品](https://yangshd66.github.io/ai-skills/#/new) · [抖音选品与开源来源](https://yangshd66.github.io/ai-skills/#/douyin) · [全部中文教程](guides/) · [贡献指南](CONTRIBUTING.md)
+
+<details>
+<summary>已有技能怎么复用、怎么挑研发工具、如何核验 ZIP</summary>
 
 ## 复制给 AI 安装
 
@@ -26,27 +94,18 @@ AI Skills 是一个面向中文用户的开源技能库。按任务挑选技能�
 | 经常要跨仓追踪调用 | [Graphify](https://github.com/Graphify-Labs/graphify) | 先选本地纯代码模式，按需考虑文档语义分析 |
 | 向团队讲清系统和改动 | [Archify](guides/archify.md) 与 [Archify PR](guides/archify-pr.md) | 普通制图用核心，评审变更再加配套技能，远程发布需单独确认 |
 
-## 按角色学习
+## 手动下载与安装
 
-从 [产品经理](https://yangshd66.github.io/ai-skills/#/roles/product)、[研发工程师](https://yangshd66.github.io/ai-skills/#/roles/developer)、[小说作者](https://yangshd66.github.io/ai-skills/#/roles/novel)、[短剧导演](https://yangshd66.github.io/ai-skills/#/roles/drama) 或 [机械学生](https://yangshd66.github.io/ai-skills/#/roles/mechanical) 进入。每个角色先给出三个可以单独解决的问题。遇到跨步骤的任务，点开流程里的任一步，查看何时用、要交给下一步什么、哪些技能可以互换。
+1. 在详情页选择「查看文件」，先阅读 `SKILL.md` 和脚本。预览会在浏览器内校验 ZIP 并以纯文本展示，需通过 HTTPS 或 localhost 访问。
+2. 下载对应 ZIP 并解压。保留所有子目录和许可文件。根据当前工具支持的项目级导入方式添加完整技能文件夹，确认入口是 `<技能名>/SKILL.md`，已有的兼容版本直接复用。
+3. 打开新会话，复制详情页的提示词，在测试项目中验证输出。部分技能需要额外依赖或配套技能，使用前检查文件读写、外部服务和凭据需求。
 
-例如，有人反馈「组合包下载失败」。只想弄清经过，可以单用 [Grill Me](guides/grilling.md)。如果团队在争论要不要自动重试，就先用 [Project Goals](guides/project-goals.md) 写清成功条件和不能退化的底线，再请 [Empirical Research](guides/empirical-research.md) 读已确认的目标，找出能推翻方案的最小试验。[查看这次离线对照与两项技能的适用边界](docs/goal-study.md)。
+常规下载包保留所选版本的技能目录。Project Goals 按上游安装方式附带完整的 Python 检查器。漫剧老李保留总控、十个引擎及配套脚本，请按详情页的多目录安装说明操作。Video Shotcraft 是镜头卡文字规划版，不含音视频和完整渲染工程。`upstream/SOURCE.txt` 记录来源。[校验清单](src/downloads.json) 记录文件数、大小和 SHA-256。校验能判断文件是否与收录版本一致，无法保证技能行为安全或适用于每个环境。
 
-一个 AI 就可以分步完成任务。以需求评审为例，先起草目标，人确认后再找反例。需要独立复核时，可另开会话，只提供脱敏材料和已确认的目标。组合包附有分工建议，网站不会替你向模型发送材料。
+</details>
 
-## 按流程组装技能
-
-打开[流程推荐](https://yangshd66.github.io/ai-skills/#/flows)，在同一步里选一个合适的工具。有些工作自己已经完成，可以跳过。每套流程分别记住当前浏览器中的选择，随时可以恢复默认组合。
-
-| 目标 | 可以怎样搭配 | 随包模板 |
-| --- | --- | --- |
-| [产品需求与验收](https://yangshd66.github.io/ai-skills/#/flows/product) | 追问需求或讨论方案 → 定目标与底线 → 找反例 → 可选评审稿、页面验收 | [产品需求验收单](src/flows/product-template.md) |
-| [功能开发与排错](https://yangshd66.github.io/ai-skills/#/flows/developer) | 确认范围 → 测试与实现 → 遇到异常时排错 → 页面验收 → 可选交接 | [研发验证记录](src/flows/developer-template.md) |
-| [小说写作与发布](https://yangshd66.github.io/ai-skills/#/flows/novel) | 长篇连载或短篇写作 → 审稿 → 可选精修、封面 → 手动投稿 | [小说投稿资料单](src/flows/novel-template.md) |
-| [短剧拍摄与制作](https://yangshd66.github.io/ai-skills/#/flows/drama) | 分集大纲 → 试拍剧本 → 服装道具 → 文字或配音分镜 → 剪辑 → 审片 | [短剧试拍场记表](src/flows/drama-template.md) |
-| [机械专业课程设计](https://yangshd66.github.io/ai-skills/#/flows/mechanical) | 工程图 PDF 或笔记 → 实测数据核算 → Word 报告 → 可选答辩演示 | [机械课程记录模板](src/flows/mechanical-template.md) |
-
-选好步骤，点「复制 AI 安装提示词」。如果想保留离线副本，点「下载组合 ZIP」。浏览器逐个校验所选技能，再整理到通用包的 `skills/` 目录。解压到空目录，先阅读 `流程指南.md` 和脚本，再按当前工具的项目规则导入所需子目录。解压本身不会启用技能。每步都有示例指令、交接说明和原始许可。组合包不安装运行依赖，拍摄或生成画面另需设备或服务。机械课程示例用于读图记录和实验汇报，CAD 建模与工程校核需单独完成。
+<details>
+<summary>选品记录、推荐规则和匿名统计说明</summary>
 
 ## 抖音选品
 
@@ -64,19 +123,6 @@ AI Skills 是一个面向中文用户的开源技能库。按任务挑选技能�
 - [UI UX Pro Max](https://yangshd66.github.io/ai-skills/#/skill/ui-ux-pro-max) 从产品目标选定视觉规则和布局，支持导出 CSS 变量。
 - [人物站位与视线预演](https://yangshd66.github.io/ai-skills/#/skill/scene-blocking) 用同一个漫剧场景检查遮挡、物体位置和人物视线。
 
-## 从一个具体任务开始
-
-| 场景 | 你想做什么 | 从这些教程开始 |
-| --- | --- | --- |
-| 写小说 | 安排一卷的伏笔，确认没有提前泄露线索 | [长篇大纲与连载](https://yangshd66.github.io/ai-skills/#/skill/story-long-write) · [情节与伏笔审稿](guides/story-review.md) |
-| 拍漫剧 | 把小说拆成一场戏，再做可拍的镜头表 | [剧本改编](guides/short-drama-novel-analyze.md) · [漫剧分镜设计](https://yangshd66.github.io/ai-skills/#/skill/short-drama-storyboard) |
-| 代码研发 | 从最小复现入手，逐步查明故障原因 | [系统化调试](https://yangshd66.github.io/ai-skills/#/skill/systematic-debugging) |
-| 画图设计 | 用交互图说明重复支付通知为何只会发货一次 | [Archify 架构制图](https://yangshd66.github.io/ai-skills/#/skill/archify) |
-| 办公效率 | 制作能随输入变化重新计算的工作簿 | [Excel 表格处理](https://yangshd66.github.io/ai-skills/#/skill/xlsx) |
-| 文案营销 | 把产品卖点写成用户能读懂的首页 | [产品文案写作](https://yangshd66.github.io/ai-skills/#/skill/copywriting) |
-
-按 `/` 可以搜索名称、仓库、标签或任务。每个详情页都可以分享，包含可复制的提示词、[中文实操教程](guides/)、设计思路、运行条件、维护建议、上游提交与许可。点击「下载教程 MD」可将讲解单独保存。收藏只保存在当前浏览器。
-
 ## 如何看推荐和排行
 
 - 卡片上的星标可直接打开 GitHub 上游仓库。金色表示至少 10 万 Star，青绿色表示 1 万至不足 10 万，灰蓝色表示不足 1 万。同一仓库下的技能共用星数。选择「Star 最多」时星数相同并列，组内按安装量排列。
@@ -86,13 +132,10 @@ AI Skills 是一个面向中文用户的开源技能库。按任务挑选技能�
 - 访客无需登录即可点赞或取消。打开详情后，同一浏览器对同一技能每天按北京时间计一次浏览。浏览器向[站内统计服务](https://ai-skills-feedback-ysd.amusingemery64.chatgpt.site/v1/stats)发送随机标识、技能 ID 和动作。统计表按技能保存标识散列、最近浏览日及计数，公开接口只返回汇总。更换设备或清除站点数据会重置身份，统计无法代表独立人数。
 - 顶部的 GitHub Star 链接打开本站的项目仓库。访客可以自行决定是否点亮 Star。
 
-## 手动下载与安装
+</details>
 
-1. 在详情页选择「查看文件」，先阅读 `SKILL.md` 和脚本。预览会在浏览器内校验 ZIP 并以纯文本展示，需通过 HTTPS 或 localhost 访问。
-2. 下载对应 ZIP 并解压。保留所有子目录和许可文件。根据当前工具支持的项目级导入方式添加完整技能文件夹，确认入口是 `<技能名>/SKILL.md`，已有的兼容版本直接复用。
-3. 打开新会话，复制详情页的提示词，在测试项目中验证输出。部分技能需要额外依赖或配套技能，使用前检查文件读写、外部服务和凭据需求。
-
-常规下载包保留所选版本的技能目录。Project Goals 按上游安装方式附带完整的 Python 检查器。漫剧老李保留总控、十个引擎及配套脚本，请按详情页的多目录安装说明操作。Video Shotcraft 是镜头卡文字规划版，不含音视频和完整渲染工程。`upstream/SOURCE.txt` 记录来源。[校验清单](src/downloads.json) 记录文件数、大小和 SHA-256。校验能判断文件是否与收录版本一致，无法保证技能行为安全或适用于每个环境。
+<details>
+<summary>本地开发、校验与部署</summary>
 
 ## 本地开发
 
@@ -109,15 +152,19 @@ npm run dev
 | `npm run sync:stats` | 用 gh 和 curl 刷新仓库 Star 与单技能安装量，失败的项目保留上次记录 |
 | `npm run pack:skills` | 按审核后的固定提交重建独立 ZIP 和校验清单，需要 curl 与 GitHub 访问权限 |
 | `npm run check:skills` | 离线核对目录资料、教程与下载包 |
-| `npm run build` | 检查内容、执行类型检查并构建到 dist |
+| `npm run build` | 检查内容、执行类型检查并构建网站及五套推荐包到 dist |
 | `npm test` | 用 SQLite 测试统计服务，用本机 Google Chrome 测试已构建的网站 |
 | `npm run preview` | 在本机预览构建结果 |
 | `npm run deploy` | 构建和测试通过后，把静态站点发布到 origin 的 gh-pages 分支 |
 
-每个技能在 [catalog](catalog/) 和 [guides](guides/) 下分别维护元数据与教程。新增、升级、下架和统计服务部署说明见[维护指南](CONTRIBUTING.md)。源码在 main 分支，GitHub Pages 从 gh-pages 分支根目录发布。[匿名统计服务](feedback/) 单独部署。
+每个技能在 [catalog](catalog/) 和 [guides](guides/) 下分别维护元数据与教程，在 [outcomes.json](src/outcomes.json) 维护流程图和成品示例。新增、升级、下架和统计服务部署说明见[维护指南](CONTRIBUTING.md)。源码在 main 分支，GitHub Pages 从 gh-pages 分支根目录发布。[匿名统计服务](feedback/) 单独部署。
+
+</details>
 
 ## 许可与致谢
 
 本站原创代码和中文讲解采用 [MIT 许可](LICENSE)。每个第三方技能及其附属文件沿用上游许可，具体声明随 ZIP 提供。Vercel 的仓库在 README 中声明 MIT，补充说明见[第三方声明](licenses/vercel-labs/NOTICE.md)。文案类技能所引用的 [Profound 授权](https://github.com/retieedra-profound/skills-marketing-library/blob/0c52eaafdf001ff5f82f3194615d056c12260e49/LICENSE) 随对应包保留。
 
 [前端依赖许可](public/third-party.txt)列出 Vue、Lucide、Inter、fflate、markdown-it 等依赖的授权。精选案例封面为 AI 生成插图。GitHub 标志与各项目名称仅用于识别来源。
+
+Archify 的两张官方示例图沿用[上游声明及许可](public/examples/archify/NOTICE)，[图片出处](public/examples/archify/SOURCE.txt)随站点发布。本站的流程及成品示例用于说明用法，实测另附复现记录。展示方式参考 [Archify 的交互实例](https://github.com/tt-a1i/archify)、[Superpowers 的分步工作流](https://github.com/obra/superpowers#how-it-works) 和 [Matt Pocock 的按需安装方式](https://github.com/mattpocock/skills)。

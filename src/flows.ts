@@ -61,6 +61,10 @@ export type Flow = (typeof flows)[number]
 export type Choice = Flow['steps'][number]['choices'][number]
 export type Selection = { title: string; choice: Choice }[]
 
+export function flowResult(flow: Flow, steps: Selection) {
+  return steps.some(({ choice }) => choice.id === 'story-short-write') ? '短篇与投稿资料' : flow.result
+}
+
 export function stepPrompt(choice: Choice) {
   return '优先使用「' + choice.id + '」技能。若不可用，请按以下要求处理，说明能力限制。' + choice.prompt
 }

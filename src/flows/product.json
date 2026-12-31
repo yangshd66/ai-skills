@@ -1,6 +1,8 @@
 {
   "id": "product",
   "title": "产品需求与验收",
+  "material": "下载失败反馈",
+  "result": "产品需求验收单",
   "template": "产品需求验收单",
   "summary": "从一次下载失败出发，定目标和底线，找反例验证方案，再按用户路径验收。",
   "prepare": "准备脱敏反馈、失败记录、现有指标和可对照的页面或原型。复制《产品需求验收单.md》边讨论边填。前三步可配合人工观察完成。",
@@ -8,6 +10,7 @@
   "steps": [
     {
       "title": "澄清需求",
+      "output": "一条复现路径",
       "optional": false,
       "choices": [
         {
@@ -26,6 +29,7 @@
     },
     {
       "title": "设定底线",
+      "output": "可复测的目标",
       "optional": false,
       "choices": [
         {
@@ -38,6 +42,7 @@
     },
     {
       "title": "验证反例",
+      "output": "方案对比记录",
       "optional": false,
       "choices": [
         {
@@ -50,6 +55,7 @@
     },
     {
       "title": "交付评审稿",
+      "output": "Word 评审稿",
       "optional": true,
       "choices": [
         {
@@ -62,6 +68,7 @@
     },
     {
       "title": "验收重试",
+      "output": "截图和包清单",
       "optional": true,
       "choices": [
         {

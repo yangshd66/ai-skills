@@ -1,6 +1,8 @@
 {
   "id": "drama",
   "title": "短剧拍摄与制作",
+  "material": "一篇短故事",
+  "result": "样片与返修单",
   "template": "短剧试拍场记表",
   "summary": "从故事拆出分集剧本，挑一场戏排镜头、拍竖屏样片，再按镜号审片。",
   "prepare": "准备原创或获改编授权的故事、集数和时长。用独立项目存稿，剧本校验需 Node.js 18 以上。拍摄自备手机，生成画面需另配服务。",
@@ -8,6 +10,7 @@
   "steps": [
     {
       "title": "定分集与悬念",
+      "output": "分集大纲",
       "optional": false,
       "choices": [
         {
@@ -20,6 +23,7 @@
     },
     {
       "title": "写试拍剧本",
+      "output": "试拍脚本",
       "optional": false,
       "choices": [
         {
@@ -32,6 +36,7 @@
     },
     {
       "title": "备道具与服装",
+      "output": "造型对照表",
       "optional": true,
       "choices": [
         {
@@ -44,6 +49,7 @@
     },
     {
       "title": "排镜头并试拍",
+      "output": "镜头表与素材",
       "optional": false,
       "choices": [
         {
@@ -62,6 +68,7 @@
     },
     {
       "title": "剪出竖屏样片",
+      "output": "竖屏样片",
       "optional": true,
       "choices": [
         {
@@ -74,6 +81,7 @@
     },
     {
       "title": "审片与返修",
+      "output": "逐镜问题单",
       "optional": false,
       "choices": [
         {

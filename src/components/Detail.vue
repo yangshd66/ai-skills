@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent } from 'vue'
+import { computed, defineAsyncComponent, onUnmounted, ref } from 'vue'
 import { ArrowLeft, ArrowUpRight, BookOpen, CircleAlert, Copy, Download, Link2, Eye } from '@lucide/vue'
 import { repository, skills, compact, evidenceFor, videoLinks, type Skill } from '../catalog'
 import { recommendations, state, stats } from '../feedback'
@@ -10,12 +10,15 @@ import InstallGuide from './InstallGuide.vue'
 import InstallButton from './InstallButton.vue'
 import { skillInstallation } from '../installation'
 import { flows } from '../flows'
+import OutcomeMap from './OutcomeMap.vue'
+import CombinationMap from './CombinationMap.vue'
+import ArchifyGallery from './ArchifyGallery.vue'
+import ShareMenu from './ShareMenu.vue'
 import PackagePreview from './PackagePreview.vue'
 import Vote from './Vote.vue'
 const GuideText = defineAsyncComponent(() => import('./GuideText.vue'))
 const props = defineProps<{ skill: Skill; saved: boolean; back: string }>()
 defineEmits<{ copy: [text: string]; toggle: []; like: [id: string] }>()
-const link = () => location.href
 const prompt = computed(() => skillInstallation(props.skill))
 const companion: Record<string, string> = {
   archify: 'archify-pr',
@@ -59,6 +62,12 @@ const source = computed(() => evidenceFor(props.skill.id))
 const includedIn = computed(() =>
   flows.filter((f) => f.steps.some((step) => step.choices.some((c) => c.id === props.skill.id))),
 )
+// Keep visual examples above the long-form tutorial on single-column screens.
+const narrow = window.matchMedia('(max-width: 940px)')
+const inlinePreview = ref(narrow.matches)
+const movePreview = () => (inlinePreview.value = narrow.matches)
+narrow.addEventListener('change', movePreview)
+onUnmounted(() => narrow.removeEventListener('change', movePreview))
 const examples = computed(() => videoLinks(props.skill.id))
 const video: Record<string, string> = {
   archify: '7717668068687613203',
@@ -116,7 +125,13 @@ const video: Record<string, string> = {
             </div>
           </div>
         </div>
-        <p class="lead">{{ skill.intro }}</p>
+        <p class="lead">{{ skill.summary }}</p>
+        <OutcomeMap
+          :key="skill.id"
+          :skill="skill"
+          :flows="includedIn"
+          :partner="related.find((item) => item.id === companion[skill.id])"
+        />
         <div class="quick-install">
           <InstallButton :prompt="prompt" />
           <div>
@@ -135,15 +150,15 @@ const video: Record<string, string> = {
           <PackagePreview :skill="skill" />
           <Vote :skill="skill" full @like="$emit('like', skill.id)" />
           <SaveButton full :saved="saved" :title="skill.displayName" @toggle="$emit('toggle')" />
-          <button
-            class="btn secondary share"
-            title="复制详情链接"
-            aria-label="复制详情链接"
-            @click="$emit('copy', link())"
-          >
-            <Link2 :size="17" />
-          </button>
+          <ShareMenu
+            :url="skill.url"
+            :title="
+              skill.title === skill.displayName ? skill.title : skill.displayName + ' · ' + skill.title
+            "
+            :summary="skill.summary"
+          />
         </div>
+        <div id="inline-preview"></div>
         <section>
           <h2>
             使用示例<button class="copy text-link" @click="$emit('copy', skill.example)">
@@ -151,6 +166,7 @@ const video: Record<string, string> = {
             </button>
           </h2>
           <blockquote>{{ skill.example }}</blockquote>
+          <p class="lead">{{ skill.intro }}</p>
         </section>
         <GuideText :id="skill.id" />
         <section>
@@ -178,6 +194,10 @@ const video: Record<string, string> = {
         </section>
       </article>
       <aside>
+        <Teleport defer to="#inline-preview" :disabled="!inlinePreview">
+          <ArchifyGallery v-if="skill.id === 'archify'" />
+          <CombinationMap v-else-if="includedIn.length" :flows="includedIn" :id="skill.id" />
+        </Teleport>
         <section>
           <h2><GitMark />来源与数据</h2>
           <a class="source-link" :href="skill.src" target="_blank" rel="noopener"
@@ -251,15 +271,6 @@ const video: Record<string, string> = {
         <section>
           <h2><BookOpen />安装到项目</h2>
           <InstallGuide :id="skill.id" @copy="$emit('copy', $event)" />
-        </section>
-        <section v-if="includedIn.length">
-          <h2>配合其他技能使用</h2>
-          <div v-for="f of includedIn" :key="f.id" class="detail-flow">
-            <a class="text-link" :href="'#/roles/' + f.id"
-              ><component :is="f.icon" :size="17" />{{ f.role }}指南</a
-            >
-            <a class="text-link" :href="f.url">{{ f.title }} · 组合下载</a>
-          </div>
         </section>
         <section v-if="source" class="evidence">
           <h2><Link2 />抖音选品依据</h2>

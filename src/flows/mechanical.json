@@ -1,6 +1,8 @@
 {
   "id": "mechanical",
   "title": "机械专业课程设计",
+  "material": "图纸与实测值",
+  "result": "数据表与报告",
   "template": "机械课程记录模板",
   "summary": "以阶梯轴的轴颈外径测量为例，从核对图号、整理读数到写实验报告和准备答辩。",
   "prepare": "备好课程任务书或笔记、工程图、实测记录和院系模板的副本。按所选技能检查 Python、Node.js、LibreOffice 等依赖。",
@@ -8,6 +10,7 @@
   "steps": [
     {
       "title": "核对图纸与任务",
+      "output": "测点记录",
       "optional": false,
       "choices": [
         {
@@ -26,6 +29,7 @@
     },
     {
       "title": "分组核算实测数据",
+      "output": "核算工作簿",
       "optional": false,
       "choices": [
         {
@@ -38,6 +42,7 @@
     },
     {
       "title": "编排课程报告",
+      "output": "实验报告",
       "optional": false,
       "choices": [
         {
@@ -50,6 +55,7 @@
     },
     {
       "title": "准备课程答辩",
+      "output": "答辩演示稿",
       "optional": true,
       "choices": [
         {

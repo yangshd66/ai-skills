@@ -8,7 +8,7 @@
 
 1. **检查来源。** 在上游 GitHub 仓库选定一个提交，逐项阅读该版本的 `SKILL.md`、脚本和引用文件。核对是否依赖目录外的资源、远程下载、命令行工具、凭据或付费服务，标出会读取、写入或发送哪些数据。不要直接运行未审查的脚本。
 2. **核实许可。** 当前打包器支持 MIT 和 Apache-2.0。确认许可覆盖所选目录，保留原始许可、版权声明、NOTICE 和字体等素材的独立授权。若声明分散在目录外，在 [打包脚本](scripts/packages.mjs) 中补齐对应文件。授权范围不明时先留在 Issue 中讨论。
-3. **写中文讲解。** 参照 [Frontend Design](catalog/frontend-design.json) 新建 `catalog/<id>.json`，再写一份同名的 `guides/<id>.md`，参考 [Archify 实操教程](guides/archify.md)。以二级标题开篇，用具体案例说明输入、产出、核验方法与常见失败条件。文档使用普通 Markdown，站内禁用内嵌 HTML 与图片。站点自动收录，首页精选、图标和推荐顺序可在 [src/catalog.ts](src/catalog.ts) 配置。
+3. **写中文讲解。** 参照 [Frontend Design](catalog/frontend-design.json) 新建 `catalog/<id>.json`，再写一份同名的 `guides/<id>.md`，参考 [Archify 实操教程](guides/archify.md)。在 [src/outcomes.json](src/outcomes.json) 为同一个 ID 填写四项内容，依次为输入材料、关键动作、交付成果和一句成品示例。前三项用短语，第四项取自同一任务的具体情境。官方截图需保留来源、版本、授权与署名，原创示例要与实测记录区分。教程以二级标题开篇，用具体案例说明输入、产出、核验方法与常见失败条件。文档使用普通 Markdown，站内禁用内嵌 HTML 与图片。站点自动收录，首页精选、图标和推荐顺序可在 [src/catalog.ts](src/catalog.ts) 配置。
 
 | 字段 | 填写方法 |
 | --- | --- |
@@ -32,10 +32,11 @@
 
 ## 维护角色指南与流程组合
 
-1. 在 [src/flows](src/flows/) 按目标维护 JSON 和同名的 `-template.md`，在 [flows.ts](src/flows.ts) 登记场景、图标和检索词。步骤的 `choices` 首项为默认项。逐项说明适用条件、交接文件和可复制指令，明确标出选配步骤。
+1. 在 [src/flows](src/flows/) 按目标维护 JSON 和同名的 `-template.md`，在 [flows.ts](src/flows.ts) 登记场景、图标和检索词。流程图的起点和终点分别取自 `material` 与 `result`。每步的 `output` 写清交付物，`choices` 首项为默认项。逐项说明适用条件、交接文件和可复制指令，明确标出选配步骤。
 2. 实际核对前后步骤的输入、输出及版本要求。只让可交接的技能互相替换。跳过选配时，说明需要自己备好什么材料。套装里若有总控和并列子目录，请单独分发。
 3. 在 [roles.ts](src/roles.ts) 用相同的流程 ID 关联角色。为每个单项写出一个具体问题和可以停止的条件。组合说明要解释配合的收益，任务分工要标明交接材料和人工复核项。角色页、技能详情、组合包的《流程指南.md》会共用这些数据。
-4. 下架技能时同步调整角色和流程。构建会检查模板、引用和重复项。通用组合包使用 `ai-skills-<流程 ID>/skills/<技能 ID>/SKILL.md`。测试覆盖组合选择、旧偏好迁移、文件与许可、校验失败及重试。调整目录结构时核对 [bundle.ts](src/bundle.ts) 和 [流程测试](tests/flows.test.mjs)。
+4. README 的推荐组合表每行要同时保留一条「预览与安装」链接和对应的 ZIP 链接。调整推荐时先在流程页选好步骤并复制链接，替换该行的预览地址。构建脚本从链接读取选择，校验后复用网站的打包器生成 `dist/downloads/sets/` 下的文件和校验清单。新增角色或调整交付物时也要更新 [角色示例](src/components/RoleResult.vue)、[流程总图](.github/workflows-preview.svg) 与[分享图](public/share-card.png)。修改默认项前确认旧分享链接能正确还原或提示失效。
+5. 下架技能时同步调整角色和流程。构建会检查模板、引用和重复项。通用组合包使用 `ai-skills-<流程 ID>/skills/<技能 ID>/SKILL.md`。测试覆盖组合选择、旧偏好迁移、文件与许可、校验失败及重试。调整目录结构时核对 [bundle.ts](src/bundle.ts) 和 [流程测试](tests/flows.test.mjs)。
 
 ## 维护 AI 安装提示词
 
@@ -49,7 +50,7 @@
 
 - **检查上游** 运行 `npm run check:updates` 检查全部条目，或用 `npm run check:updates -- frontend-design` 检查单项。命令联网比对固定版本和默认分支的技能目录、许可等变动，只报告差异。另行核对外部依赖和独立授权。
 - **升级版本** 阅读差异，复核许可与权限，修改 `ref` 和有变化的字段，同步更新讲解与示例。仅修正文案时可直接验证，无需改动上游日期或重新打包。
-- **撤下条目** 同时移除对应的 `catalog/<id>.json`、`guides/<id>.md` 和 `public/downloads/<id>.zip`，清理精选、图标、排序、上新清单、抖音选品和指南里的相关引用，替换依赖该条目的测试样例，再重新打包。撤下会移除后续发布的站内下载入口，用户已下载的文件仍会保留。
+- **撤下条目** 同时移除对应的 `catalog/<id>.json`、`guides/<id>.md` 和 `public/downloads/<id>.zip`，清理 [src/outcomes.json](src/outcomes.json) 的对应条目、精选、图标、排序、上新清单、抖音选品和指南里的相关引用，替换依赖该条目的测试样例，再重新打包。撤下会移除后续发布的站内下载入口，用户已下载的文件仍会保留。
 
 Project Goals 的源目录内只有检查器入口。打包时按上游安装逻辑取同一提交的 `tools/elemental.py` 写入包内的 `scripts/elemental.py`。升级时同时复核上游安装脚本和检查器，确认独立解压后可用。两个上游仓库均提供 `empirical-research`，本站保留 Dan McAteer 的实现，避免同名目录互相覆盖。修改产品经理页的离线示例前，用 `node scripts/retry-study.mjs` 复查[试验记录](docs/goal-study.md)。
 

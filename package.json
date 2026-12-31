@@ -12,7 +12,7 @@
     "pack:skills": "node scripts/packages.mjs pack",
     "check:skills": "node scripts/packages.mjs check",
     "check:updates": "node scripts/updates.mjs",
-    "build": "npm run check:skills && vue-tsc --noEmit && vite build",
+    "build": "npm run check:skills && vue-tsc --noEmit && vite build && node scripts/recommended.mjs",
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs",
     "deploy": "npm run build && npm test && gh-pages -d dist --nojekyll -m \"task 发布 AI Skills 静态站点\"",

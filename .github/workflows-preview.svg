@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="506" viewBox="0 0 1120 506" role="img" aria-labelledby="title details">
+  <title id="title">AI Skills · 按角色选技能组合</title>
+  <desc id="details">产品经理从下载失败反馈出发，澄清需求、设定底线、验证反例，得到产品需求验收单。研发工程师从列表筛选需求出发，确认范围、测试驱动、网页验收，得到筛选功能与用例。小说作者从一句话梗概出发，按纲起稿、核对伏笔、精修对白，得到连载首章与伏笔表。短剧导演从原创故事与素材出发，分集剧本、分镜试拍、竖屏剪辑，得到镜头表与竖屏样片。机械学生从图纸与实测数据出发，PDF 读图、Excel 核算、Word 排版，得到数据表与实验报告。</desc>
+  <defs>
+    <linearGradient id="header" x2="1" y2="0">
+      <stop stop-color="#f5f9ff"/><stop offset="1" stop-color="#eaf3ff"/>
+    </linearGradient>
+  </defs>
+  <g font-family="Inter,-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',Arial,sans-serif" fill="#182e4e" font-size="20">
+    <rect width="1118" height="504" x="1" y="1" rx="18" fill="#fff"/>
+    <path fill="url(#header)" d="M1 19Q1 1 19 1h1082q18 0 18 18v61H1z"/>
+    <g transform="translate(26 20) scale(1.12)">
+      <path fill="#183e77" d="m2 22 16 7 16-7v6l-16 7-16-7z"/>
+      <path fill="#3069c2" d="m2 13 16 7 16-7v6l-16 7-16-7z"/>
+      <path fill="#3876d6" d="m18 1 16 7.5-16 7.6L2 8.5z"/>
+      <path fill="#5b98ed" d="M18 1v15.1L2 8.5z"/>
+    </g>
+    <text x="76" y="51" font-weight="750" font-size="30">AI Skills</text>
+    <path stroke="#b9cde8" stroke-width="2" d="M218 26v29"/>
+    <text x="240" y="50" font-weight="650" font-size="27">按角色选技能组合</text>
+    <g fill="#2b5999" font-size="19" font-weight="550">
+      <g transform="translate(817 28)" stroke="#3269b5" fill="none" stroke-width="2" stroke-linejoin="round">
+        <rect x="7" y="7" width="15" height="16" rx="2.5"/>
+        <path d="M16 7V4a2.5 2.5 0 0 0-2.5-2.5H4A2.5 2.5 0 0 0 1.5 4v10A2.5 2.5 0 0 0 4 16.5h3"/>
+      </g>
+      <text x="850" y="47">复制安装提示词，粘贴给 AI</text>
+    </g>
+    <g fill="#546b8a" font-size="18" font-weight="600">
+      <text x="29" y="116" >你的角色</text>
+      <text x="220" y="116" >准备材料</text>
+      <text x="609" y="116" text-anchor="middle">技能配合顺序</text>
+      <text x="855" y="116" >交付成果</text>
+    </g>
+    <path d="M26 132H1094M26 205H1094M26 278H1094M26 351H1094M26 424H1094" stroke="#e0e9f4" stroke-width="1.5"/>
+    <g transform="translate(0 169)">
+      <rect x="27" y="-22" width="44" height="44" rx="11" fill="#E9F2FF"/>
+      <g transform="translate(35 -14)" stroke="#2A63B5" color="#2A63B5" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.1">
+        <rect x="2" y="7" width="24" height="17" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2M2 13q12 6 24 0M14 14v4"/>
+      </g>
+      <text x="83" y="7" font-weight="650" font-size="21">产品经理</text>
+      <text x="220" y="7" fill="#374e6c">下载失败反馈</text>
+      <path d="M382 0h21m-6-5 6 5-6 5" fill="none" stroke="#6990c3" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <g font-weight="550" font-size="19.5" fill="#2357a6" text-anchor="middle">
+        <rect x="415" y="-20" width="108" height="40" rx="8" fill="#f0f6ff" stroke="#d5e5fa"/>
+        <text x="469" y="7" >澄清需求</text>
+        <path d="M530 0h17m-6-5 6 5-6 5" fill="none" stroke="#6990c3" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="555" y="-20" width="108" height="40" rx="8" fill="#f0f6ff" stroke="#d5e5fa"/>
+        <text x="609" y="7" >设定底线</text>
+        <path d="M670 0h17m-6-5 6 5-6 5" fill="none" stroke="#6990c3" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="695" y="-20" width="108" height="40" rx="8" fill="#f0f6ff" stroke="#d5e5fa"/>
+        <text x="749" y="7" >验证反例</text>
+      </g>
+      <path d="M815 0h24m-6-5 6 5-6 5" fill="none" stroke="#3f74c0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="translate(855 -19)" fill="none" stroke="#3569ac" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.9">
+        <rect x="4" y="3.5" width="27" height="32" rx="3" fill="#f5f9ff"/><rect x="11" y="1.5" width="13" height="5" rx="1.5" fill="#daeaff"/><path d="M17 14h9m-9 7h9m-9 7h5"/><path d="m8.5 13 1.5 1.5 3-3.5m-4.5 9 1.5 1.5 3-3.5m-4.5 9 1.5 1.5 3-3.5" stroke="#0c896f"/>
+      </g>
+      <text x="906" y="7" font-weight="600">产品需求验收单</text>
+    </g>
+    <g transform="translate(0 242)">
+      <rect x="27" y="-22" width="44" height="44" rx="11" fill="#e9f0f8"/>
+      <g transform="translate(35 -14)" stroke="#376299" color="#376299" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.1">
+        <rect x="1.75" y="3" width="24.5" height="22" rx="3"/><path d="M2 9h24M6 6h.4m3 0h.4m0 7-4 4 4 4m8.5-8 4 4-4 4m-3-8.5-2.8 9"/>
+      </g>
+      <text x="83" y="7" font-weight="650" font-size="21">研发工程师</text>
+      <text x="220" y="7" fill="#374e6c">列表筛选需求</text>
+      <path d="M382 0h21m-6-5 6 5-6 5" fill="none" stroke="#6990c3" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <g font-weight="550" font-size="19.5" fill="#2357a6" text-anchor="middle">
+        <rect x="415" y="-20" width="108" height="40" rx="8" fill="#f0f6ff" stroke="#d5e5fa"/>
+        <text x="469" y="7" >确认范围</text>
+        <path d="M530 0h17m-6-5 6 5-6 5" fill="none" stroke="#6990c3" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="555" y="-20" width="108" height="40" rx="8" fill="#f0f6ff" stroke="#d5e5fa"/>
+        <text x="609" y="7" >测试驱动</text>
+        <path d="M670 0h17m-6-5 6 5-6 5" fill="none" stroke="#6990c3" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="695" y="-20" width="108" height="40" rx="8" fill="#f0f6ff" stroke="#d5e5fa"/>
+        <text x="749" y="7" >网页验收</text>
+      </g>
+      <path d="M815 0h24m-6-5 6 5-6 5" fill="none" stroke="#3f74c0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="translate(855 -19)" fill="none" stroke="#3569ac" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.9">
+        <rect x="0.8" y="4" width="32" height="26" rx="3" fill="#f6faff"/><path d="M1.5 11h31"/><path d="M5 7.5h.6m3 0h.6m3 0h.6M6 15.5l4.5 4-4.5 4m7 .2h5"/><circle cx="28.5" cy="27" r="8.5" fill="#e5f8f1" stroke="#0b876c"/><path d="m24.5 27 2.7 2.8 5.5-6" stroke="#0b876c"/>
+      </g>
+      <text x="906" y="7" font-weight="600">筛选功能与用例</text>
+    </g>
+    <g transform="translate(0 315)">
+      <rect x="27" y="-22" width="44" height="44" rx="11" fill="#f1effa"/>
+      <g transform="translate(35 -14)" stroke="#6A53A7" color="#6A53A7" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.1">
+        <path d="M12 22H5v-7L18 2a4.95 4.95 0 0 1 7 7L12 22ZM5 22l-2 2m2-9 7 7m3-17 7 7M16 25h10"/>
+      </g>
+      <text x="83" y="7" font-weight="650" font-size="21">小说作者</text>
+      <text x="220" y="7" fill="#374e6c">一句话梗概</text>
+      <path d="M382 0h21m-6-5 6 5-6 5" fill="none" stroke="#6990c3" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <g font-weight="550" font-size="19.5" fill="#2357a6" text-anchor="middle">
+        <rect x="415" y="-20" width="108" height="40" rx="8" fill="#f0f6ff" stroke="#d5e5fa"/>
+        <text x="469" y="7" >按纲起稿</text>
+        <path d="M530 0h17m-6-5 6 5-6 5" fill="none" stroke="#6990c3" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="555" y="-20" width="108" height="40" rx="8" fill="#f0f6ff" stroke="#d5e5fa"/>
+        <text x="609" y="7" >核对伏笔</text>
+        <path d="M670 0h17m-6-5 6 5-6 5" fill="none" stroke="#6990c3" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="695" y="-20" width="108" height="40" rx="8" fill="#f0f6ff" stroke="#d5e5fa"/>
+        <text x="749" y="7" >精修对白</text>
+      </g>
+      <path d="M815 0h24m-6-5 6 5-6 5" fill="none" stroke="#3f74c0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="translate(855 -19)" fill="none" stroke="#3569ac" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.9">
+        <path d="M19 9Q13 5 1 6v25q12-2 18 3 6-5 18-3V6Q25 5 19 9z" fill="#fcfdff"/><path d="M19 9v25M5 12q5-.4 10 1m-10 4q5-.4 10 1m-10 4q4-.4 7 .2M23 18q5-1.4 10-1m-10 6q5-1.4 10-1" stroke="#698fc0"/><path d="M25 4h6v10l-3-2-3 2z" fill="#3472cf"/>
+      </g>
+      <text x="906" y="7" font-weight="600">连载首章与伏笔表</text>
+    </g>
+    <g transform="translate(0 388)">
+      <rect x="27" y="-22" width="44" height="44" rx="11" fill="#e6f5f5"/>
+      <g transform="translate(35 -14)" stroke="#156F71" color="#156F71" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.1">
+        <path d="M3 12h22v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 12l-1-5a1 1 0 0 1 .7-1.2L22 1.5a1 1 0 0 1 1.2.8l.9 4.4zM7 5l4 5m3-6.5 4 5"/><path d="M12.5 16.2v5l4.5-2.5z" fill="currentColor" stroke-width="1.3"/>
+      </g>
+      <text x="83" y="7" font-weight="650" font-size="21">短剧导演</text>
+      <text x="220" y="7" fill="#374e6c">原创故事与素材</text>
+      <path d="M382 0h21m-6-5 6 5-6 5" fill="none" stroke="#6990c3" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <g font-weight="550" font-size="19.5" fill="#2357a6" text-anchor="middle">
+        <rect x="415" y="-20" width="108" height="40" rx="8" fill="#f0f6ff" stroke="#d5e5fa"/>
+        <text x="469" y="7" >分集剧本</text>
+        <path d="M530 0h17m-6-5 6 5-6 5" fill="none" stroke="#6990c3" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="555" y="-20" width="108" height="40" rx="8" fill="#f0f6ff" stroke="#d5e5fa"/>
+        <text x="609" y="7" >分镜试拍</text>
+        <path d="M670 0h17m-6-5 6 5-6 5" fill="none" stroke="#6990c3" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="695" y="-20" width="108" height="40" rx="8" fill="#f0f6ff" stroke="#d5e5fa"/>
+        <text x="749" y="7" >竖屏剪辑</text>
+      </g>
+      <path d="M815 0h24m-6-5 6 5-6 5" fill="none" stroke="#3f74c0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="translate(855 -19)" fill="none" stroke="#3569ac" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.9">
+        <rect x="1" y="2" width="21" height="34" rx="3" fill="#edf5ff"/><path d="M2 29h19M10 32.5h3"/><rect x="8" y="8" width="29" height="18" rx="2" fill="#fff"/><path d="M12 8v18M33 8v18M10 11h0m0 4h0m0 4h0m0 4h0m25-12h0m0 4h0m0 4h0m0 4h0" stroke="#84a6da"/><path d="M20 13.5v7l6-3.5z" fill="#3b78d3"/>
+      </g>
+      <text x="906" y="7" font-weight="600">镜头表与竖屏样片</text>
+    </g>
+    <g transform="translate(0 461)">
+      <rect x="27" y="-22" width="44" height="44" rx="11" fill="#edf0f7"/>
+      <g transform="translate(35 -14)" stroke="#526586" color="#526586" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.1">
+        <path d="M11 2h6l.7 3.2 2 .9 2.9-1.5 3 5.1-2.6 2v4.5l2.6 2.1-3 5.1-2.9-1.5-2 .9L17 26h-6l-.7-3.2-2-.9-2.9 1.5-3-5.1L5 16.2v-4.5l-2.6-2 3-5.1 2.9 1.5 2-.9z"/><circle cx="14" cy="14" r="4.2"/>
+      </g>
+      <text x="83" y="7" font-weight="650" font-size="21">机械学生</text>
+      <text x="220" y="7" fill="#374e6c">图纸与实测数据</text>
+      <path d="M382 0h21m-6-5 6 5-6 5" fill="none" stroke="#6990c3" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <g font-weight="550" font-size="19.5" fill="#2357a6" text-anchor="middle">
+        <rect x="415" y="-20" width="108" height="40" rx="8" fill="#f0f6ff" stroke="#d5e5fa"/>
+        <text x="469" y="7" >PDF 读图</text>
+        <path d="M530 0h17m-6-5 6 5-6 5" fill="none" stroke="#6990c3" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="555" y="-20" width="108" height="40" rx="8" fill="#f0f6ff" stroke="#d5e5fa"/>
+        <text x="609" y="7" >Excel 核算</text>
+        <path d="M670 0h17m-6-5 6 5-6 5" fill="none" stroke="#6990c3" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="695" y="-20" width="108" height="40" rx="8" fill="#f0f6ff" stroke="#d5e5fa"/>
+        <text x="749" y="7" >Word 排版</text>
+      </g>
+      <path d="M815 0h24m-6-5 6 5-6 5" fill="none" stroke="#3f74c0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="translate(855 -19)" fill="none" stroke="#3569ac" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.9">
+        <path d="M4 4a2 2 0 0 1 2-2h17l8 8v24a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#f7fbff"/><path d="M23 2v8h8M9 9h9m-9 5h11"/><rect x="9" y="17" width="27" height="14" rx="2" fill="white"/><path d="M10 22h25m-25 4.5h25M18 18v12m9-12v12" stroke="#6b97d0" stroke-width="1.4"/>
+      </g>
+      <text x="906" y="7" font-weight="600">数据表与实验报告</text>
+    </g>
+    <rect width="1118" height="504" x="1" y="1" rx="18" stroke="#d3dff0" stroke-width="2" fill="none"/>
+  </g>
+</svg>

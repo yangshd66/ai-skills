@@ -12,13 +12,25 @@ import {
   LoaderCircle,
   RotateCcw,
 } from '@lucide/vue'
-import { flows, startPrompt, stepPrompt, type Flow, type Choice, type Selection } from '../flows'
+import {
+  flows,
+  flowResult,
+  startPrompt,
+  stepPrompt,
+  type Flow,
+  type Choice,
+  type Selection,
+} from '../flows'
 import InstallButton from './InstallButton.vue'
 import { flowInstallation } from '../installation'
+import { readSnapshot, snapshotUrl } from '../sharing'
+import ShareMenu from './ShareMenu.vue'
 import SkillIcon from './SkillIcon.vue'
-const props = defineProps<{ flow: Flow }>()
-defineEmits<{ copy: [text: string] }>()
+const props = defineProps<{ flow: Flow; hash: string }>()
+const emit = defineEmits<{ copy: [text: string]; replace: [hash: string] }>()
 const flow = props.flow
+const snapshot = readSnapshot(flow, props.hash)
+const preview = ref(!!snapshot)
 const key = 'ai-skills:flow:v1:' + flow.id
 const defaults = flow.steps.map((step) => step.choices[0].id)
 const persisted = ref(true)
@@ -45,12 +57,20 @@ function save(ids: string[]) {
     persisted.value = false
   }
 }
-const ids = ref(read())
+const ids = ref(snapshot === undefined ? read() : (snapshot ?? [...defaults]))
 const current = computed(() =>
   flow.steps.map((step, i) => step.choices.find((c) => c.id === ids.value[i])),
 )
+const shareUrl = computed(() => snapshotUrl(flow, current.value))
 const selection = computed<Selection>(() =>
   current.value.flatMap((choice, i) => (choice ? [{ title: flow.steps[i].title, choice }] : [])),
+)
+const shareSummary = computed(() =>
+  [
+    flow.material,
+    ...selection.value.map(({ choice }) => choice.skill.displayName),
+    flowResult(flow, selection.value),
+  ].join(' → '),
 )
 const installPrompt = computed(() => flowInstallation(flow, selection.value))
 const starter = computed(() => startPrompt(flow, selection.value))
@@ -62,10 +82,20 @@ watch(
   ids,
   (value) => {
     message.value = ''
-    save(value)
+    if (preview.value) emit('replace', shareUrl.value)
+    else save(value)
   },
   { deep: true },
 )
+
+function adopt() {
+  save(ids.value)
+  if (!persisted.value) return
+  preview.value = false
+  emit('replace', flow.url)
+  error.value = false
+  message.value = '已存为我的组合。'
+}
 
 function select(i: number, choice?: Choice) {
   if (!busy.value) ids.value[i] = choice?.id ?? ''
@@ -127,16 +157,30 @@ async function download() {
         >
       </a>
     </div>
-    <div class="flow-layout">
+    <div v-if="snapshot === null" class="shared-preview" role="alert">
+      <p>分享链接中的步骤不完整或已失效。你的组合没有改变。</p>
+      <a :href="flow.url" class="text-link">返回我的组合</a>
+    </div>
+    <div v-else class="flow-layout">
       <article>
         <header>
-          <h2>
-            {{ flow.title }}<small>{{ flow.steps.length }} 步</small>
-          </h2>
+          <div class="flow-title">
+            <h2>
+              {{ flow.title }}<small>{{ selection.length }} 步</small>
+            </h2>
+            <ShareMenu :title="flow.title" :summary="shareSummary" :url="shareUrl" />
+          </div>
           <p>{{ flow.prepare }}</p>
           <a class="text-link role-guide-link" :href="'#/roles/' + flow.id"
             >{{ flow.role }} · 查看单项用法与分工建议</a
           >
+          <div v-if="preview" class="shared-preview">
+            <strong>分享的组合</strong>
+            <p>可以改选、安装或下载。存为我的组合后，才会替换本机选择。</p>
+            <button class="btn secondary" :disabled="busy" @click="adopt">存为我的组合</button>
+            <a :href="flow.url" class="text-link">返回我的组合</a>
+            <p v-if="!persisted" role="alert">浏览器未开放存储。请复制链接保留当前组合。</p>
+          </div>
         </header>
         <div
           v-for="(step, i) of flow.steps"
@@ -211,7 +255,7 @@ async function download() {
         <section class="bundle">
           <div class="bundle-head">
             <h2>
-              我的组合<small>{{ selection.length }} 个技能</small>
+              {{ preview ? '分享的组合' : '我的组合' }}<small>{{ selection.length }} 个技能</small>
             </h2>
             <button v-if="dirty" class="text-link" :disabled="busy" @click="ids = [...defaults]">
               <RotateCcw :size="14" />恢复默认
@@ -260,7 +304,11 @@ async function download() {
           </details>
           <p class="note">
             ZIP 含所选技能、流程指南、{{ flow.template }}和实操教程。依赖需另装，解压后先审阅文件。{{
-              persisted ? '选择保存在本机。' : '当前浏览器无法保存选择。'
+              preview
+                ? '当前组合尚未存入本机。'
+                : persisted
+                  ? '选择保存在本机。'
+                  : '当前浏览器无法保存选择。'
             }}
           </p>
         </section>
@@ -320,6 +368,31 @@ summary,
 }
 .flow-heading p {
   color: var(--soft);
+}
+.flow-title,
+.shared-preview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.flow-title {
+  justify-content: space-between;
+}
+.shared-preview {
+  margin-top: 14px;
+  padding: 13px 16px;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #244c86;
+}
+.shared-preview p {
+  flex-basis: 100%;
+  margin: 0;
+}
+.shared-preview .btn {
+  font-size: 14px;
+  min-height: 34px;
 }
 .scenarios,
 .flow-layout,
@@ -795,6 +868,15 @@ ul li::marker {
   }
 }
 @media (max-width: 416px) {
+  .flow-title {
+    gap: 8px;
+  }
+  .flow-title h2 {
+    font-size: 17px;
+  }
+  .flow-title small {
+    display: none;
+  }
   .choices small {
     font-size: 12px;
   }

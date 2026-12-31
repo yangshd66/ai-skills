@@ -15,6 +15,7 @@ const sources = new Map()
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'))
 const stages = readJson('src/stages.json')
 const latest = readJson('src/latest.json')
+const outcomes = readJson('src/outcomes.json')
 const safe = (path) =>
   path
     .split('/')
@@ -34,6 +35,11 @@ function validate(s, file) {
   )
   const guide = readFileSync('guides/' + s.id + '.md', 'utf8')
   assert(/^## +\S/m.test(guide), s.id + ' 缺少 Markdown 实操教程')
+  const diagram = outcomes[s.id]
+  assert(
+    Array.isArray(diagram) && diagram.length === 4 && diagram.every(content),
+    s.id + ' 需要填写流程图的输入、动作、产出和示例',
+  )
   assert(
     (safe(s.path) || (s.path === '.' && s.repo === 'Vincentwei1021/video-shotcraft')) &&
       safe(s.licensePath),
@@ -215,6 +221,7 @@ const records = readdirSync('catalog')
     return s
   })
 const directories = new Set()
+assert.equal(Object.keys(outcomes).length, records.length, '请清理已下架的技能流程图')
 for (const s of records) {
   const key = s.repo.toLowerCase() + '/' + s.path
   assert(!directories.has(key), s.id + ' 重复收录了上游技能目录 ' + key)
@@ -232,7 +239,17 @@ const archives = new Map()
 for (const file of readdirSync('src/flows').filter((f) => f.endsWith('.json'))) {
   const flow = readJson('src/flows/' + file)
   assert(file === flow.id + '.json' && /^[a-z][a-z0-9-]*$/.test(flow.id))
-  assert([flow.title, flow.summary, flow.prepare, flow.finish, flow.template].every(content))
+  assert(
+    [
+      flow.title,
+      flow.summary,
+      flow.prepare,
+      flow.finish,
+      flow.template,
+      flow.material,
+      flow.result,
+    ].every(content),
+  )
   assert(safe(flow.template) && !flow.template.includes('/') && flow.template !== '流程指南')
   assert(content(readFileSync('src/flows/' + flow.id + '-template.md', 'utf8')))
   assert(
@@ -240,7 +257,12 @@ for (const file of readdirSync('src/flows').filter((f) => f.endsWith('.json'))) 
   )
   const members = new Set()
   for (const step of flow.steps) {
-    assert(content(step.title) && typeof step.optional === 'boolean' && step.choices.length)
+    assert(
+      content(step.title) &&
+        content(step.output) &&
+        typeof step.optional === 'boolean' &&
+        step.choices.length,
+    )
     for (const c of step.choices) {
       assert(
         records.some((s) => s.id === c.id),

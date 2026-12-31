@@ -1,6 +1,8 @@
 {
   "id": "novel",
   "title": "小说写作与发布",
+  "material": "一句故事梗概",
+  "result": "首章与投稿资料",
   "template": "小说投稿资料单",
   "summary": "写连载首章或完整短篇，查清伏笔，磨好对白，备齐投稿材料。",
   "prepare": "准备一句话梗概、笔名和投稿要求。在空项目里试写，已有稿件请用副本。读写书稿需要 Node.js 18 或更高版本。",
@@ -8,6 +10,7 @@
   "steps": [
     {
       "title": "写出首稿",
+      "output": "首章与卷纲",
       "optional": false,
       "choices": [
         {
@@ -26,6 +29,7 @@
     },
     {
       "title": "核对剧情和伏笔",
+      "output": "伏笔核对单",
       "optional": false,
       "choices": [
         {
@@ -38,6 +42,7 @@
     },
     {
       "title": "精修对白与叙述",
+      "output": "精修稿",
       "optional": true,
       "choices": [
         {
@@ -50,6 +55,7 @@
     },
     {
       "title": "准备封面",
+      "output": "两版封面方案",
       "optional": true,
       "choices": [
         {

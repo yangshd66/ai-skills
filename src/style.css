@@ -1072,9 +1072,6 @@ dd a,
   opacity: 0.88;
   font-weight: 400;
 }
-.actions .share {
-  padding: 0 12px;
-}
 .story section {
   margin-top: 27px;
   padding-top: 25px;
@@ -1916,6 +1913,9 @@ code {
   .reading .lead {
     margin-top: 15px;
   }
+  .story .actions .share {
+    width: 100%;
+  }
   .story .actions {
     gap: 7px;
     margin-top: 17px;
@@ -1928,10 +1928,6 @@ code {
   .story .actions .primary,
   .story .actions .preview {
     flex-basis: 43%;
-  }
-  .story .actions .share {
-    flex: none;
-    padding: 0 11px;
   }
   .story section {
     margin-top: 22px;
@@ -2097,8 +2093,7 @@ nav a {
   margin-top: -8px;
 }
 .role-shelf,
-.role-shelf a,
-.detail-flow {
+.role-shelf a {
   display: flex;
   align-items: center;
 }
@@ -2129,11 +2124,6 @@ nav a {
   padding-right: 22px;
   border-right: 1px solid var(--border);
   border-radius: 0;
-}
-.detail-flow {
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
 }
 @media (min-width: 791px) {
   nav {

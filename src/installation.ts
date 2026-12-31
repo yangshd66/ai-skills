@@ -5,7 +5,7 @@ import type { Flow, Selection } from './flows'
 export const copyKey: InjectionKey<(text: string, notice?: string) => Promise<void>> = Symbol('copy')
 
 // A copied request must work outside the browser, including when copied in a local preview.
-const release = 'https://yangshd66.github.io/ai-skills/'
+export const release = 'https://yangshd66.github.io/ai-skills/'
 const companions: Record<string, [string, string]> = {
   'archify-pr': [
     'archify',

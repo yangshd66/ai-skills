@@ -1,6 +1,8 @@
 {
   "id": "developer",
   "title": "功能开发与排错",
+  "material": "列表筛选需求",
+  "result": "功能与回归用例",
   "template": "研发验证记录",
   "summary": "给任务列表加一个筛选开关，先保护原有搜索和排序，遇到异常再定位原因。",
   "prepare": "准备能本地启动的网页项目副本、测试命令和四条虚构任务。浏览器验收需要 Python、Playwright 和 Chromium。只查故障可单独用系统化排错。",
@@ -8,6 +10,7 @@
   "steps": [
     {
       "title": "确认范围",
+      "output": "筛选验收样例",
       "optional": false,
       "choices": [
         {
@@ -26,6 +29,7 @@
     },
     {
       "title": "测试与实现",
+      "output": "实现与测试",
       "optional": false,
       "choices": [
         {
@@ -38,6 +42,7 @@
     },
     {
       "title": "定位意外失败",
+      "output": "最小复现",
       "optional": true,
       "choices": [
         {
@@ -50,6 +55,7 @@
     },
     {
       "title": "验证操作",
+      "output": "操作验证记录",
       "optional": false,
       "choices": [
         {
@@ -62,6 +68,7 @@
     },
     {
       "title": "记录与交接",
+      "output": "交接文档",
       "optional": true,
       "choices": [
         {

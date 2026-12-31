@@ -1,8 +1,10 @@
 import { strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
-import { startPrompt, stepPrompt, type Flow, type Selection } from './flows'
+import { flowResult, startPrompt, stepPrompt, type Flow, type Selection } from './flows'
 import { guideText } from './guides'
 import { verifiedZip } from './verified'
 import { roles } from './roles'
+import { release } from './installation'
+import { snapshotUrl } from './sharing'
 const templates = import.meta.glob<string>('./flows/*-template.md', {
   query: '?raw',
   import: 'default',
@@ -11,9 +13,24 @@ const templates = import.meta.glob<string>('./flows/*-template.md', {
 
 function readme(flow: Flow, steps: Selection) {
   const profile = roles.find((r) => r.id === flow.id)!
+  const link =
+    release +
+    snapshotUrl(
+      flow,
+      flow.steps.map((step) => step.choices.find((c) => steps.some((s) => s.choice.id === c.id))),
+    )
+  const diagram = [
+    flow.material,
+    ...steps.map((s) => s.choice.skill.displayName),
+    flowResult(flow, steps),
+  ]
+    .map((label, i) => 'n' + i + '["' + label.replaceAll('"', '#quot;') + '"]')
+    .join(' --> ')
   const lines = [
     '# ' + flow.title,
     flow.summary,
+    '[在线查看或分享这套组合](' + link + ') · [角色流程图](' + release + profile.url + ')',
+    '```mermaid\nflowchart TD\n  ' + diagram + '\n```',
     '## 从这里开始',
     '1. 解压到空目录，审阅 `skills/<技能名>/SKILL.md`、许可和脚本。这里的 `skills/` 用于存放文件，解压不会自动安装。\n' +
       '2. 如果当前工具支持技能，按它的项目级规则导入所需子目录。先复用已有技能，遇到冲突保留原件。若只能对话，可直接从本指南复制每步示例，需要文件、脚本或外部服务的步骤请另行核实。\n' +
@@ -59,14 +76,19 @@ function readme(flow: Flow, steps: Selection) {
   )
 }
 
-export async function bundle(flow: Flow, steps: Selection, signal: AbortSignal) {
+export async function bundle(
+  flow: Flow,
+  steps: Selection,
+  signal: AbortSignal,
+  readPackage = verifiedZip,
+) {
   const files: Zippable = Object.create(null)
   if (!steps.length || new Set(steps.map((s) => s.choice.id)).size !== steps.length)
     throw new Error('组合中存在空项或重复技能')
   const packages = await Promise.all(
     steps.map(async ({ choice }) => {
       try {
-        const bytes = await verifiedZip(choice.skill, signal)
+        const bytes = await readPackage(choice.skill, signal)
         const entries = unzipSync(bytes)
         if (!entries[choice.id + '/SKILL.md']) throw new Error()
         return entries

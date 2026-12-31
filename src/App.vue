@@ -33,8 +33,11 @@ const showingList = computed(() =>
   ['#/', '#/favorites', '#/ranking', '#/new', '#/douyin'].includes(route.value),
 )
 const activeDirectory = computed(() => (showingList.value ? route.value : back.value))
+const flowVisit = ref(0)
 const flow = computed(
-  () => flows.find((f) => f.url === route.value) ?? (route.value === '#/flows' ? flows[0] : undefined),
+  () =>
+    flows.find((f) => f.url === route.value.split('?')[0]) ??
+    (route.value === '#/flows' ? flows[0] : undefined),
 )
 const role = computed(
   () => roles.find((r) => r.url === route.value) ?? (route.value === '#/roles' ? roles[0] : undefined),
@@ -88,6 +91,11 @@ async function copy(text: string, notice = '已复制到剪贴板') {
 provide(copyKey, copy)
 let offset = 0
 let searching = false
+// Editing a received combination keeps this page mounted and its back link current.
+function replaceFlow(hash: string) {
+  history.replaceState(history.state, '', hash)
+  route.value = back.value = hash
+}
 async function navigate() {
   const old = route.value
   const next = location.hash || '#/'
@@ -96,6 +104,7 @@ async function navigate() {
     offset = window.scrollY
   }
   route.value = next
+  if (flow.value) flowVisit.value++
   const restore = next === back.value && overview.value
   if (showingList.value && !restore && !searching) directory.value?.reset()
   searching = false
@@ -248,7 +257,14 @@ onUnmounted(() => {
     </div>
     <DeveloperTools v-if="tool" :tool="tool" :back="back" @copy="copy" />
     <RolePage v-else-if="role" :key="role.id" :role="role" @copy="copy" />
-    <FlowPage v-else-if="flow" :key="flow.id" :flow="flow" @copy="copy" />
+    <FlowPage
+      v-else-if="flow"
+      :key="flowVisit"
+      :flow="flow"
+      :hash="route"
+      @replace="replaceFlow"
+      @copy="copy"
+    />
     <Detail
       v-else-if="skill"
       :key="skill.id"

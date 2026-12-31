@@ -6,6 +6,9 @@ import {
   Copy,
   BookOpenCheck,
   Route,
+  ArrowRight,
+  FolderInput,
+  PackageCheck,
   MessagesSquare,
   CircleCheck,
   FileText,
@@ -16,6 +19,8 @@ import { repository } from '../catalog'
 import InstallButton from './InstallButton.vue'
 import { stepPrompt } from '../flows'
 import { flowInstallation } from '../installation'
+import RoleResult from './RoleResult.vue'
+import ShareMenu from './ShareMenu.vue'
 import SkillIcon from './SkillIcon.vue'
 const props = defineProps<{ role: Role }>()
 defineEmits<{ copy: [text: string] }>()
@@ -63,7 +68,67 @@ const review = computed(
       <header>
         <h1>{{ role.name }}</h1>
         <p>{{ role.headline }}</p>
+        <ShareMenu
+          :url="role.url"
+          :title="role.name + ' · ' + role.flow.title"
+          :summary="role.flow.summary"
+        />
       </header>
+      <section class="path-box">
+        <h2><Route />{{ role.flow.title }}<small>选择步骤，查看技能和交接方式</small></h2>
+        <div class="nodes" role="group" aria-label="查看步骤交接">
+          <div class="endpoint">
+            <FolderInput :size="23" /><span>输入</span><strong>{{ role.flow.material }}</strong>
+          </div>
+          <button
+            v-for="(s, i) in role.flow.steps"
+            :key="s.title"
+            :aria-pressed="i === active"
+            :class="{ branch: s.optional }"
+            :title="s.choices[0].skill.displayName"
+            @click="focusStep(i)"
+          >
+            <ArrowRight class="connector" :size="18" aria-hidden="true" />
+            <span
+              ><component :is="s.choices[0].skill.icon" :size="18" />{{
+                s.optional ? '可选' : '0' + (i + 1)
+              }}</span
+            >
+            <strong>{{ s.title }}</strong>
+            <small>{{ s.output }}</small>
+          </button>
+          <div class="endpoint final">
+            <ArrowRight class="connector" :size="18" aria-hidden="true" />
+            <PackageCheck :size="23" /><span>交付</span><strong>{{ role.flow.result }}</strong>
+          </div>
+        </div>
+        <div class="role-columns">
+          <div class="lesson" aria-live="polite">
+            <a :href="current.skill.url"
+              ><SkillIcon :skill="current.skill" />{{ current.skill.displayName }}
+              <ArrowUpRight :size="16"
+            /></a>
+            <p><b>何时用</b>{{ current.when }}</p>
+            <p><b>交接</b>{{ current.handoff }}</p>
+            <p v-if="step.choices.length > 1">
+              <b>替换</b>{{ step.choices[1].when }}，可改用
+              <a :href="step.choices[1].skill.url">{{ step.choices[1].skill.displayName }}</a>。
+            </p>
+            <details :key="current.id">
+              <summary>查看示例指令</summary>
+              <p>{{ stepPrompt(current) }}</p>
+              <button class="text-link" @click="$emit('copy', stepPrompt(current))">
+                <Copy :size="15" />复制本步示例
+              </button>
+            </details>
+          </div>
+          <RoleResult :id="role.id" />
+        </div>
+        <div class="role-install">
+          <InstallButton :prompt="flowInstallation(role.flow)" label="复制主线 AI 安装提示词" />
+          <a :href="role.flow.url" class="btn primary"><Download :size="17" />自选步骤与下载</a>
+        </div>
+      </section>
       <h2><BookOpenCheck /> 单独使用 <small>有明确任务，选一项就够了</small></h2>
       <div class="individuals">
         <article v-for="{ skill, question, why } in role.cards" :key="skill.id" class="solo">
@@ -86,49 +151,11 @@ const review = computed(
         <a href="#/tools">研发工具怎么选 <ArrowUpRight :size="15" /></a>
         <a v-for="tool in developerTools" :href="tool.url" :key="tool.id">{{ tool.name }}</a>
       </div>
-      <div class="role-columns">
-        <section class="path-box">
-          <h2>
-            <Route /> 组合使用 <small>{{ role.flow.title }}</small>
-          </h2>
-          <p>{{ role.reason }}</p>
-          <div class="nodes" role="group" aria-label="查看步骤交接">
-            <button
-              v-for="(s, i) in role.flow.steps"
-              :key="s.title"
-              :aria-pressed="i === active"
-              :class="{ branch: s.optional }"
-              @click="focusStep(i)"
-            >
-              <span>{{ s.optional ? '按需' : '主线' }}</span>{{ s.title }}
-            </button>
-          </div>
-          <div class="lesson" aria-live="polite">
-            <a :href="current.skill.url"
-              ><SkillIcon :skill="current.skill" />{{ current.skill.displayName }}</a
-            >
-            <p><b>何时用</b>{{ current.when }}</p>
-            <p><b>交接</b>{{ current.handoff }}</p>
-            <p v-if="step.choices.length > 1">
-              <b>替换</b>{{ step.choices[1].when }}，可改用
-              <a :href="step.choices[1].skill.url">{{ step.choices[1].skill.displayName }}</a>。
-            </p>
-            <details :key="current.id">
-              <summary>查看示例指令</summary>
-              <p>{{ stepPrompt(current) }}</p>
-              <button class="text-link" @click="$emit('copy', stepPrompt(current))">
-                <Copy :size="15" />复制本步示例
-              </button>
-            </details>
-          </div>
-          <div class="role-install">
-            <InstallButton :prompt="flowInstallation(role.flow)" label="复制主线 AI 安装提示词" />
-            <a :href="role.flow.url" class="btn primary"><Download :size="17" />自选步骤与下载</a>
-          </div>
-        </section>
+      <div class="advice">
         <section class="model-box">
           <h2><MessagesSquare />任务分工建议</h2>
-          <p>用一个 AI 分步完成即可。需要独立复核时，再开一个对话。</p>
+          <p>{{ role.reason }}</p>
+          <p>一个 AI 可以分步完成，需要独立复核时再开一个对话。</p>
           <div v-for="[title, task] of role.tasks" :key="title">
             <h3>{{ title }}</h3>
             <p>{{ task }}</p>
@@ -201,8 +228,16 @@ h3,
   gap: 9px;
 }
 .workspace header {
-  gap: 17px;
-  margin-bottom: 22px;
+  gap: 6px 17px;
+  margin-bottom: 17px;
+  flex-wrap: wrap;
+}
+.workspace header p {
+  flex: 1;
+}
+.path-box {
+  margin-bottom: 24px;
+  container-type: inline-size;
 }
 h1 {
   font-size: 25px;
@@ -286,15 +321,22 @@ a {
   background: var(--pale);
 }
 .role-columns {
-  grid-template-columns: minmax(0, 1.92fr) minmax(308px, 1fr);
-  margin: 20px 0;
-  gap: 18px;
+  grid-template-columns: minmax(0, 1.65fr) minmax(285px, 1fr);
+  gap: 16px;
 }
 .workspace section {
   padding: 23px;
 }
 .workspace section h2 {
   margin-bottom: 7px;
+}
+.model-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 25px;
+}
+.model-box > :not(div) {
+  grid-column: 1/-1;
 }
 .model-box h3 {
   margin-top: 17px;
@@ -315,56 +357,155 @@ a {
   padding-top: 12px;
   font-size: 13px;
 }
+.advice {
+  margin: 20px 0;
+}
 .nodes {
   display: flex;
-  align-items: stretch;
-  margin: 18px 0;
-  gap: 14px;
+  gap: 21px;
+  margin: 17px 0;
 }
-.nodes button {
-  border: 1px solid #cad8eb;
-  border-radius: 8px;
-  flex: 1;
+.nodes > * {
+  display: flex;
+  flex: 1 1 0;
   flex-direction: column;
-  font-size: 14px;
-  color: #334963;
-  font-weight: 600;
-  padding: 10px 6px;
-  line-height: 1.5;
   position: relative;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+  border: 1px solid #c7d7ec;
+  border-radius: 9px;
+  padding: 12px 3px;
+  line-height: 1.4;
+  color: #224062;
 }
-.nodes button span {
-  color: var(--soft);
+.nodes > .endpoint {
+  background: #f3f6fa;
+  border-color: #e2e9f1;
+  color: #475f80;
+}
+.nodes > .final {
+  background: #eaf8f5;
+  border-color: #bbe2d9;
+  color: #116656;
+}
+.nodes span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-weight: 600;
   font-size: 12px;
-  margin-bottom: 5px;
-  font-weight: 450;
+  color: #496d9f;
+}
+.nodes .endpoint span {
+  margin: 4px 0;
+  color: inherit;
+}
+.nodes strong {
+  font-size: clamp(13px, 1.32cqw, 15px);
+  font-weight: 620;
+  text-wrap: balance;
+}
+.nodes small {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #536983;
 }
 .nodes .branch {
   border-style: dashed;
-  border-color: #9db3cf;
+  border-color: #a3b8d2;
 }
-.nodes button + button:before {
-  content: '';
+.nodes .branch span {
+  color: #636b80;
+}
+.nodes .connector {
   position: absolute;
-  border-top: 1px solid #92accd;
-  width: 14px;
-  left: -15px;
-  top: 50%;
-}
-.nodes .branch:before {
-  border-top-style: dashed;
+  top: calc(50% - 9px);
+  left: -20.5px;
+  color: #7794b7;
 }
 .nodes button:hover {
-  background: #f3f7fc;
+  background: #edf4ff;
+  border-color: #79a1db;
 }
 .nodes button[aria-pressed='true'] {
-  background: var(--blue);
+  background: #235fb6;
   color: white;
-  border-color: var(--blue);
-  border-style: solid;
+  border-color: #225baf;
+  box-shadow: 0 3px 7px #1d458618;
 }
-.nodes button[aria-pressed='true'] span {
-  color: #e6f2ff;
+.nodes button[aria-pressed='true'] :is(span, small) {
+  color: #eff6ff;
+}
+.nodes button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+@container (max-width: 850px) {
+  .nodes {
+    gap: 15px;
+  }
+  .nodes .connector {
+    width: 13px;
+    left: -15px;
+  }
+  .nodes strong {
+    font-size: 13px;
+  }
+}
+@container (max-width: 725px) {
+  .nodes {
+    display: grid;
+    grid-template-columns: 100%;
+    gap: 9px;
+  }
+  .nodes > * {
+    flex-direction: row;
+    align-items: center;
+    justify-content: start;
+    gap: 6px;
+    padding: 8px 9px;
+    text-align: left;
+  }
+  .nodes span,
+  .nodes .endpoint span {
+    margin: 0;
+  }
+  .nodes span {
+    min-width: 48px;
+    gap: 5px;
+  }
+  .nodes .endpoint span {
+    min-width: 22px;
+  }
+  .nodes .endpoint svg:not(.connector) {
+    width: 18px;
+    height: 18px;
+  }
+  .nodes .connector {
+    left: 12px;
+    top: -12px;
+    transform: rotate(90deg);
+    height: 13px;
+  }
+  .nodes button[aria-pressed='true']:after {
+    display: none;
+  }
+  .nodes small {
+    margin: 0 0 0 auto;
+    text-align: right;
+  }
+  .role-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
 }
 .lesson {
   background: #f5f8fc;
@@ -442,17 +583,6 @@ a {
   color: #38557d;
 }
 @media (max-width: 1200px) {
-  .role-columns {
-    grid-template-columns: 1fr;
-  }
-  .model-box {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4px 22px;
-  }
-  .model-box > :not(div) {
-    grid-column: 1/-1;
-  }
   .individuals {
     gap: 10px;
   }
@@ -498,8 +628,13 @@ a {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
   }
+  .workspace header p {
+    order: 3;
+    flex-basis: 100%;
+    font-size: 14px;
+  }
   .workspace header {
-    display: block;
+    justify-content: space-between;
     margin-bottom: 14px;
   }
   h1 {
@@ -527,22 +662,6 @@ a {
   .solo a:first-child {
     --icon-size: 26px;
   }
-  .nodes {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
-  }
-  .nodes button {
-    font-size: 13px;
-    align-items: start;
-    padding: 8px 10px;
-  }
-  .nodes button + button:before {
-    display: none;
-  }
-  .nodes button span {
-    margin-bottom: 1px;
-  }
   .lesson {
     padding: 13px;
   }
@@ -553,7 +672,7 @@ a {
     padding: 10px;
     justify-content: space-between;
   }
-  .path-box .primary {
+  .role-install .btn {
     width: 100%;
   }
 }
