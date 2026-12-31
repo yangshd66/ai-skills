@@ -39,7 +39,7 @@ const e=`## 少一个输入框，真的会多一些报名吗
 
 使用「复制 AI 安装提示词」，把内容交给能操作项目目录的助手。优先复用已有的主技能，缺少时再补齐。若团队已有自定义的评审技能，保留它负责检查与结论，只让 Archify PR 补充本地图稿。
 
-手动下载时，本站的增强包只含 \`archify-pr/\`。建议将它和主技能的 \`archify/\` 放在同一个技能目录下，避免两层同名文件夹。Codex 项目使用 \`.agents/skills/\`，Claude Code 项目使用 \`.claude/skills/\`。
+手动下载时，本站的增强包只含 \`archify-pr/\`。建议将它和主技能的 \`archify/\` 放在同一个技能目录下，避免两层同名文件夹。请按当前工具的项目规则确定位置，先检查能否复用已有核心。
 
 1. 确认主技能中有 \`bin/archify.mjs\` 和 \`references/pr-review.md\`。若已指定 \`ARCHIFY_BIN\`，先核对它指向的文件，该项优先于同级目录及全局安装。
 2. 审阅脚本后，从技能目录运行 \`node archify-pr/bin/archify-pr.mjs --review-guide\`。它会打印实际找到的主技能评审指南路径，这一步无需打开远程仓库。
@@ -123,10 +123,10 @@ const e=`## 少一个输入框，真的会多一些报名吗
 
 1080 × 1920 的竖屏，下方要留 192 像素，即高度的 10%。坐标原点在左下角。左右和上方留 5%，所以安全区依次是 \`0.05 0.10 0.95 0.95\`。
 
-在测试副本中，核对名称和脚本后可按下例检查。假设两个包都放在项目的 \`.agents/skills/\` 下。
+先审阅脚本。在测试目录中将两个技能文件夹与 \`shot-copy.blend\` 放在同一级，从该目录执行。
 
 \`\`\`sh
-python3 .agents/skills/blender-core/scripts/run_in_blender.py --blend shot-copy.blend --tool camera_frame --require-pass -- --objects Letter --camera Main --frames 1-96 --safe 0.05 0.10 0.95 0.95
+python3 blender-core/scripts/run_in_blender.py --blend shot-copy.blend --tool camera_frame --require-pass -- --objects Letter --camera Main --frames 1-96 --safe 0.05 0.10 0.95 0.95
 \`\`\`
 
 | 报告字段 | 用途 |
@@ -144,12 +144,12 @@ python3 .agents/skills/blender-core/scripts/run_in_blender.py --blend shot-copy.
 
 ### 在工程副本旁检查环境
 
-以下示例假设技能已放入项目的 \`.agents/skills/\`，本机有可用的 Blender 和 Python 3。先审阅脚本，再在测试项目运行。
+本机需要可用的 Blender 和 Python 3。先审阅脚本，在测试目录中将 \`blender-core/\` 与 \`shot-copy.blend\` 放在同一级，从该测试目录执行。
 
 \`\`\`sh
-python3 .agents/skills/blender-core/scripts/run_in_blender.py --which
-python3 .agents/skills/blender-core/scripts/run_in_blender.py --list
-python3 .agents/skills/blender-core/scripts/run_in_blender.py --blend shot-copy.blend --tool env_report -- --limit 20
+python3 blender-core/scripts/run_in_blender.py --which
+python3 blender-core/scripts/run_in_blender.py --list
+python3 blender-core/scripts/run_in_blender.py --blend shot-copy.blend --tool env_report -- --limit 20
 \`\`\`
 
 | 先核对 | 常见误判 |
@@ -619,7 +619,7 @@ ffmpeg-skill edit harbor.mp4 -o harbor-reference.mp4 --from 0:10 --to 0:22 --fra
 复制项目，在副本里改成「第十二集 · 暴雨中的最后一班渡船」。如果挤到边缘，先试两行排版，保留足够大的字号。还要确认第二行出现后，底部的集号没有被推到屏幕之外。
 
 在工作区确认当前预览后再导出。交付时一起保存 \`brief.md\`、时间轴、页面源码、字体说明和导出的 MP4，下一次就能从同一个版本接着改。
-`,C=`## 画两次老邮局，保留三处识别点
+`,L=`## 画两次老邮局，保留三处识别点
 
 清晨，阿岚走进柜台交班。午夜，她从窗外往里看。两张图的机位、明暗和色温都变了，观众还应认得这是同一处地方。
 
@@ -636,7 +636,7 @@ ffmpeg-skill edit harbor.mp4 -o harbor-reference.mp4 --from 0:10 --to 0:22 --fra
 ## 用剧本检查反常变化
 
 让助手找出封签被撕开的第一场，按剧情顺序标记之前、之后各场所用的状态。若画面里需要闪回，明确写出故事时间。将确认好的 \`art.json\` 交给 [开场站位](#/skill/novel-staging) 和 [分镜生成批次](#/skill/novel-storyboard)，不要用未经校对的自由描述替代编号。
-`,L=`## 老邮差和岚姐，到底是不是同一个人？
+`,B=`## 老邮差和岚姐，到底是不是同一个人？
 
 给《雾港邮差》加一段交班戏。见习邮差小满把蓝邮袋送进仓房，准备把它交给值夜的前辈。下面是可以直接拿来练习的原创片段。
 
@@ -659,7 +659,7 @@ ffmpeg-skill edit harbor.mp4 -o harbor-reference.mp4 --from 0:10 --to 0:22 --fra
 打开生成的 \`report.html\`，从阿岚的卡片回到引文。原句能说明黄线在左袖，没交代雨衣颜色。假设美术组决定用藏青色，给这项补充注明「本次改编确定」，不要写成作者原话。
 
 留存 \`雾港邮差-cast.json\` 和 \`雾港邮差-cast.md\`。需要实际多视图时，把审核过的外貌和服装整理成一段文字，交给 [角色多视图参考图](#/skill/character-refs)。不要把完整原稿和未公开的人物关系一并交给绘图服务。
-`,B=`## 六集短剧的第一封信何时拆开
+`,C=`## 六集短剧的第一封信何时拆开
 
 阿岚在第一集就打开信，观众看到的是「明天别去码头」。寄件人是谁留到最后。这两条信息分开安排，第二集就能验证预言，后面几集还保留一个更大的疑问。
 
@@ -1559,4 +1559,4 @@ expect(draft).to_have_value("第七场，雨停了")
 ## 交给同事前改一个数
 
 把第二集已完成数从 30 改为 36，重算后总剩余应为 34，总完成率应为 66%。若这两个数字没有变化，检查公式引用和缓存更新。遇到完成数超过计划数的行，先标记异常，交给负责人核对。最后恢复样本值，另存一份供团队填写的版本。
-`,un=Object.assign({"../guides/ab-testing.md":e,"../guides/archify-pr.md":t,"../guides/archify.md":s,"../guides/baoyu-infographic.md":i,"../guides/baoyu-xhs-images.md":o,"../guides/blender-camera-framing.md":r,"../guides/blender-core.md":a,"../guides/brainstorming.md":l,"../guides/canvas-design.md":_,"../guides/character-refs.md":d,"../guides/character-sim-skill.md":c,"../guides/content-strategy.md":g,"../guides/copy-editing.md":m,"../guides/copywriting.md":b,"../guides/docx.md":p,"../guides/domain-modeling.md":h,"../guides/empirical-research.md":u,"../guides/ffmpeg-skill.md":v,"../guides/find-skills.md":f,"../guides/frontend-design.md":y,"../guides/grilling.md":k,"../guides/handoff.md":w,"../guides/humanizer.md":x,"../guides/hyperframes.md":A,"../guides/json-canvas.md":P,"../guides/mcp-builder.md":j,"../guides/motion-showreel.md":I,"../guides/novel-art.md":C,"../guides/novel-characters.md":L,"../guides/novel-outline.md":B,"../guides/novel-script.md":T,"../guides/novel-staging.md":G,"../guides/novel-storyboard.md":M,"../guides/obsidian-bases.md":S,"../guides/obsidian-markdown.md":F,"../guides/pdf.md":E,"../guides/pptx.md":D,"../guides/project-goals.md":H,"../guides/rederive.md":R,"../guides/scene-blocking.md":O,"../guides/seo-audit.md":K,"../guides/short-drama-assets.md":N,"../guides/short-drama-director.md":z,"../guides/short-drama-image-prompts.md":q,"../guides/short-drama-novel-analyze.md":V,"../guides/short-drama-review.md":W,"../guides/short-drama-storyboard.md":U,"../guides/short-drama-video-prompts.md":Y,"../guides/skill-creator.md":X,"../guides/stack-diagram.md":Z,"../guides/story-cover.md":J,"../guides/story-deslop.md":Q,"../guides/story-long-analyze.md":$,"../guides/story-long-scan.md":nn,"../guides/story-long-write.md":en,"../guides/story-review.md":tn,"../guides/story-short-write.md":sn,"../guides/systematic-debugging.md":on,"../guides/test-driven-development.md":rn,"../guides/ui-ux-pro-max.md":an,"../guides/using-git-worktrees.md":ln,"../guides/vercel-composition-patterns.md":_n,"../guides/vercel-react-best-practices.md":dn,"../guides/video-shotcraft.md":cn,"../guides/web-design-guidelines.md":gn,"../guides/webapp-testing.md":mn,"../guides/worldbuilding.md":bn,"../guides/writing-plans.md":pn,"../guides/xlsx.md":hn}),vn=n=>un["../guides/"+n+".md"];export{vn as g};
+`,un=Object.assign({"../guides/ab-testing.md":e,"../guides/archify-pr.md":t,"../guides/archify.md":s,"../guides/baoyu-infographic.md":i,"../guides/baoyu-xhs-images.md":o,"../guides/blender-camera-framing.md":r,"../guides/blender-core.md":a,"../guides/brainstorming.md":l,"../guides/canvas-design.md":_,"../guides/character-refs.md":d,"../guides/character-sim-skill.md":c,"../guides/content-strategy.md":g,"../guides/copy-editing.md":m,"../guides/copywriting.md":b,"../guides/docx.md":p,"../guides/domain-modeling.md":h,"../guides/empirical-research.md":u,"../guides/ffmpeg-skill.md":v,"../guides/find-skills.md":f,"../guides/frontend-design.md":y,"../guides/grilling.md":k,"../guides/handoff.md":w,"../guides/humanizer.md":x,"../guides/hyperframes.md":A,"../guides/json-canvas.md":P,"../guides/mcp-builder.md":j,"../guides/motion-showreel.md":I,"../guides/novel-art.md":L,"../guides/novel-characters.md":B,"../guides/novel-outline.md":C,"../guides/novel-script.md":T,"../guides/novel-staging.md":G,"../guides/novel-storyboard.md":M,"../guides/obsidian-bases.md":S,"../guides/obsidian-markdown.md":F,"../guides/pdf.md":E,"../guides/pptx.md":D,"../guides/project-goals.md":H,"../guides/rederive.md":R,"../guides/scene-blocking.md":O,"../guides/seo-audit.md":K,"../guides/short-drama-assets.md":N,"../guides/short-drama-director.md":z,"../guides/short-drama-image-prompts.md":q,"../guides/short-drama-novel-analyze.md":V,"../guides/short-drama-review.md":W,"../guides/short-drama-storyboard.md":U,"../guides/short-drama-video-prompts.md":Y,"../guides/skill-creator.md":X,"../guides/stack-diagram.md":Z,"../guides/story-cover.md":J,"../guides/story-deslop.md":Q,"../guides/story-long-analyze.md":$,"../guides/story-long-scan.md":nn,"../guides/story-long-write.md":en,"../guides/story-review.md":tn,"../guides/story-short-write.md":sn,"../guides/systematic-debugging.md":on,"../guides/test-driven-development.md":rn,"../guides/ui-ux-pro-max.md":an,"../guides/using-git-worktrees.md":ln,"../guides/vercel-composition-patterns.md":_n,"../guides/vercel-react-best-practices.md":dn,"../guides/video-shotcraft.md":cn,"../guides/web-design-guidelines.md":gn,"../guides/webapp-testing.md":mn,"../guides/worldbuilding.md":bn,"../guides/writing-plans.md":pn,"../guides/xlsx.md":hn}),vn=n=>un["../guides/"+n+".md"];export{vn as g};
