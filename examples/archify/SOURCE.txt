@@ -1,0 +1,10 @@
+Archify · tt-a1i
+https://github.com/tt-a1i/archify/tree/4e9bcf344738873b4ae4601aee8be5a47262ddfa/docs/assets
+Unmodified project examples from the above revision
+  docs/assets/explainer-p99-zh.png
+  docs/assets/archify-demo-reach.png
+
+Copyright (c) 2026 tt-a1i (Archify)
+Copyright (c) 2025 Cocoon AI
+Apache License 2.0. See the accompanying LICENSE, NOTICE, LICENSE-MIT
+and THIRD_PARTY_NOTICES.md for the original notices and exceptions.

@@ -1,0 +1,5 @@
+d0c436ef70ee9be7e5d860cf5b5fa5efd06f2e9d6d99f32f4eab7ee4b8eeccae  ai-skills-novel.zip
+15dfe2e46a8328c77cbb6ad76dcdcda17c163516ace61ea06f94c4faad92e2a8  ai-skills-drama.zip
+629aec15c74f21b9bfc3b41d3eb0f34eb099303857c16ee0fd7a88e09b49dd78  ai-skills-mechanical.zip
+a3f6b1fa0bccd9ea86e7a7d20ca844a4399725872a023d5b03c8179b1d060ce8  ai-skills-product.zip
+9b9706701fdeaaa13397602a210ffa1091b092cf711a14d5cfbadbdf400e469c  ai-skills-developer.zip

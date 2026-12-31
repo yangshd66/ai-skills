@@ -1,4 +1,4 @@
-import{unzipSync as p,strToU8 as c,zipSync as h}from"./browser-_UCOGylI.js";import{v as f,r as b,s as u,h as g}from"./index-BwEcoRAX.js";import{g as k}from"./guides-okG85Zpp.js";const y=`# 研发验证记录
+import{unzipSync as u,strToU8 as d,zipSync as f}from"./browser-_UCOGylI.js";import{v as b,r as g,h as p,s as k,i as y,j as A,k as v}from"./index-CqTrj4G-.js";import{g as j}from"./guides-okG85Zpp.js";const w=`# 研发验证记录
 
 复制本页用于一个改动。下方任务和预期是练习样例，实际结果留给执行者填写。只查故障时可直接填写第 3 节，带上环境、预期和复现数据。
 
@@ -63,7 +63,7 @@ import{unzipSync as p,strToU8 as c,zipSync as h}from"./browser-_UCOGylI.js";impo
 - 值得保留的回归用例　________
 - 经验适用于哪些条件，哪些变化会使结论失效　________
 - 复核人、日期、确认后保存到哪份文档　________
-`,A=`# 短剧试拍场记表
+`,S=`# 短剧试拍场记表
 
 每场戏复制一份。一个镜头拍多次，每次另起一行。与分镜表共用镜号，剪辑文件名保留镜号和条次。
 
@@ -92,7 +92,7 @@ import{unzipSync as p,strToU8 as c,zipSync as h}from"./browser-_UCOGylI.js";impo
 - [ ] 按剧情顺序核对每段开头和上一段结尾，检查动作有没有重复或遗漏。
 - [ ] 带声音检查对白和环境声，静音再看一遍，确认关键线索出现的时机。
 - [ ] 复核修改后的镜号和时间码。单独交付样片与问题单，保留原始素材。
-`,v=`# 机械课程记录 · 阶梯轴的轴颈外径测量
+`,B=`# 机械课程记录 · 阶梯轴的轴颈外径测量
 
 复制本页，另存为 \`课程记录.md\`。按老师给出的任务书调整表格。没有实测记录时，只填写任务和图纸信息，保留空白读数表。
 
@@ -160,7 +160,7 @@ import{unzipSync as p,strToU8 as c,zipSync as h}from"./browser-_UCOGylI.js";impo
 | 数据工作簿 | | | |
 | 课程报告 | | | |
 | 答辩稿（如需） | | | |
-`,w=`# 小说投稿资料单
+`,I=`# 小说投稿资料单
 
 用自己的材料替换空白项。连载作品每次发布前复制一份章节记录，短篇可以只填一次。后台账号、密码和验证码留在投稿平台。
 
@@ -188,7 +188,7 @@ import{unzipSync as p,strToU8 as c,zipSync as h}from"./browser-_UCOGylI.js";impo
 - [ ] 在平台预览书名、简介、章节次序、段落和封面缩略图。
 - [ ] 正文已移除审稿批注、提示词、私人信息和未发布的设定。
 - [ ] 确认平台要求后手动投稿。保存投稿版本，后续改动另存副本。
-`,S=`# 产品需求验收单
+`,P=`# 产品需求验收单
 
 复制本页后填写。下表用「组合下载失败后重试」示范，换成自己的业务时同步改掉指标和用例。每次评审保留一份带版本号的副本。
 
@@ -255,10 +255,10 @@ import{unzipSync as p,strToU8 as c,zipSync as h}from"./browser-_UCOGylI.js";impo
 - 本次决定与理由（发布、继续验证或暂缓）　________
 - 按原方法复测的基线与新值、底线读数及复测日期　________
 - 复盘后保留的术语、验收用例和待核问题　________
-`,j=Object.assign({"./flows/developer-template.md":y,"./flows/drama-template.md":A,"./flows/mechanical-template.md":v,"./flows/novel-template.md":w,"./flows/product-template.md":S});function B(n,e){const a=b.find(t=>t.id===n.id),s=["# "+n.title,n.summary,"## 从这里开始","1. 解压到空目录，审阅 `skills/<技能名>/SKILL.md`、许可和脚本。这里的 `skills/` 用于存放文件，解压不会自动安装。\n2. 如果当前工具支持技能，按它的项目级规则导入所需子目录。先复用已有技能，遇到冲突保留原件。若只能对话，可直接从本指南复制每步示例，需要文件、脚本或外部服务的步骤请另行核实。\n3. "+n.prepare,"## 开工指令","> "+u(n,e),"本次附带 ["+n.template+"]("+n.template+".md)。先复制一份，再填写自己的材料。","## "+a.name+"的分工建议","按需完成以下任务。可以在同一对话中分步完成，也可以另开会话独立复核。交接前先脱敏。",...a.tasks.map(([t,r])=>"- **"+t+"**　"+r),"人工确认　"+a.check,"## 组合注意事项",...n.warnings.map(t=>"- "+t)];for(const[t,{title:r,choice:l}]of e.entries()){const _=l.skill;s.push("## "+(t+1)+". "+r+" · "+_.displayName,l.handoff,"> "+g(l),`运行前检查
+`,z=Object.assign({"./flows/developer-template.md":w,"./flows/drama-template.md":S,"./flows/mechanical-template.md":B,"./flows/novel-template.md":I,"./flows/product-template.md":P});function C(_,i){const l=g.find(n=>n.id===_.id),m=p+k(_,_.steps.map(n=>n.choices.find(a=>i.some(e=>e.choice.id===a.id)))),r=[_.material,...i.map(n=>n.choice.skill.displayName),y(_,i)].map((n,a)=>"n"+a+'["'+n.replaceAll('"',"#quot;")+'"]').join(" --> "),o=["# "+_.title,_.summary,"[在线查看或分享这套组合]("+m+") · [角色流程图]("+p+l.url+")","```mermaid\nflowchart TD\n  "+r+"\n```","## 从这里开始","1. 解压到空目录，审阅 `skills/<技能名>/SKILL.md`、许可和脚本。这里的 `skills/` 用于存放文件，解压不会自动安装。\n2. 如果当前工具支持技能，按它的项目级规则导入所需子目录。先复用已有技能，遇到冲突保留原件。若只能对话，可直接从本指南复制每步示例，需要文件、脚本或外部服务的步骤请另行核实。\n3. "+_.prepare,"## 开工指令","> "+A(_,i),"本次附带 ["+_.template+"]("+_.template+".md)。先复制一份，再填写自己的材料。","## "+l.name+"的分工建议","按需完成以下任务。可以在同一对话中分步完成，也可以另开会话独立复核。交接前先脱敏。",...l.tasks.map(([n,a])=>"- **"+n+"**　"+a),"人工确认　"+l.check,"## 组合注意事项",..._.warnings.map(n=>"- "+n)];for(const[n,{title:a,choice:e}]of i.entries()){const t=e.skill;o.push("## "+(n+1)+". "+a+" · "+t.displayName,e.handoff,"> "+v(e),`运行前检查
 
-`+_.requirements.map(o=>"- "+o).join(`
-`),"[实操教程](教程/"+_.id+".md) · [上游固定版本]("+_.src+") · ["+_.license+"]("+_.licenseUrl+")","原始下载包 SHA-256　`"+_.sha256+"`")}return s.concat("## 交付检查",n.finish,"本包保留各技能的原始许可及来源。升级前先比较差异并备份。停用时只移出本次新增的技能目录，保留原有配置。").join(`
+`+t.requirements.map(s=>"- "+s).join(`
+`),"[实操教程](教程/"+t.id+".md) · [上游固定版本]("+t.src+") · ["+t.license+"]("+t.licenseUrl+")","原始下载包 SHA-256　`"+t.sha256+"`")}return o.concat("## 交付检查",_.finish,"本包保留各技能的原始许可及来源。升级前先比较差异并备份。停用时只移出本次新增的技能目录，保留原有配置。").join(`
 
 `)+`
-`}async function C(n,e,a){const s=Object.create(null);if(!e.length||new Set(e.map(_=>_.choice.id)).size!==e.length)throw new Error("组合中存在空项或重复技能");const t=await Promise.all(e.map(async({choice:_})=>{try{const o=await f(_.skill,a),i=p(o);if(!i[_.id+"/SKILL.md"])throw new Error;return i}catch{throw new Error("无法获取或校验「"+_.skill.displayName+"」。未打包，请检查网络后重试。")}}));for(const[_,{choice:o}]of e.entries()){for(const[i,d]of Object.entries(t[_]))if(!i.endsWith("/")){if(!i.startsWith(o.id+"/")||i.includes("\\")||i.split("/").some(m=>!m||m==="."||m===".."))throw new Error("技能目录异常，已停止打包。");s["skills/"+i]=[d,{os:3,attrs:(/\.sh$/.test(i)?33261:33188)*65536}]}s["教程/"+o.id+".md"]=c(k(o.id).replaceAll("](#/skill/","](https://yangshd66.github.io/ai-skills/#/skill/"))}s["流程指南.md"]=c(B(n,e)),s[n.template+".md"]=c(j["./flows/"+n.id+"-template.md"]);const r="ai-skills-"+n.id,l=h({[r]:s},{level:4,mtime:new Date(2e3,0,1)});return{filename:r+".zip",blob:new Blob([l],{type:"application/zip"})}}export{C as bundle};
+`}async function O(_,i,l,m=b){const r=Object.create(null);if(!i.length||new Set(i.map(e=>e.choice.id)).size!==i.length)throw new Error("组合中存在空项或重复技能");const o=await Promise.all(i.map(async({choice:e})=>{try{const t=await m(e.skill,l),s=u(t);if(!s[e.id+"/SKILL.md"])throw new Error;return s}catch{throw new Error("无法获取或校验「"+e.skill.displayName+"」。未打包，请检查网络后重试。")}}));for(const[e,{choice:t}]of i.entries()){for(const[s,h]of Object.entries(o[e]))if(!s.endsWith("/")){if(!s.startsWith(t.id+"/")||s.includes("\\")||s.split("/").some(c=>!c||c==="."||c===".."))throw new Error("技能目录异常，已停止打包。");r["skills/"+s]=[h,{os:3,attrs:(/\.sh$/.test(s)?33261:33188)*65536}]}r["教程/"+t.id+".md"]=d(j(t.id).replaceAll("](#/skill/","](https://yangshd66.github.io/ai-skills/#/skill/"))}r["流程指南.md"]=d(C(_,i)),r[_.template+".md"]=d(z["./flows/"+_.id+"-template.md"]);const n="ai-skills-"+_.id,a=f({[n]:r},{level:4,mtime:new Date(2e3,0,1)});return{filename:n+".zip",blob:new Blob([a],{type:"application/zip"})}}export{O as bundle};
