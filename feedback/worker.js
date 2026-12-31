@@ -3,6 +3,7 @@ const origin = 'https://yangshd66.github.io'
 const skills = new Set([
   'ab-testing',
   'archify',
+  'archify-pr',
   'baoyu-infographic',
   'baoyu-xhs-images',
   'blender-camera-framing',

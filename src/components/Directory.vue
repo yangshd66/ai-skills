@@ -37,8 +37,10 @@ import {
 import { state, stats, recommendations, preview, refresh } from '../feedback'
 import edition from '../latest.json'
 import { flows } from '../flows'
+import { developerTools } from '../developerTools'
 import { roles } from '../roles'
 import GitMark from './GitMark.vue'
+import InstallButton from './InstallButton.vue'
 import Vote from './Vote.vue'
 import SaveButton from './SaveButton.vue'
 import SkillIcon from './SkillIcon.vue'
@@ -73,6 +75,19 @@ const suggested = computed(() => {
         terms.value.every((word) => f.search.includes(word)),
     )
   return flows.filter((f) => f.category === category.value && !stage.value)
+})
+const toolMatches = computed(() => {
+  if (
+    props.favorites ||
+    props.ranking ||
+    props.promoted ||
+    props.latest ||
+    stage.value ||
+    (category.value && category.value !== '代码研发')
+  )
+    return []
+  if (!terms.value.length) return category.value === '代码研发' ? developerTools : []
+  return developerTools.filter((tool) => terms.value.every((word) => tool.search.includes(word)))
 })
 const collection = computed(() =>
   props.promoted
@@ -241,10 +256,21 @@ const heading = computed(() =>
       </div>
       <div class="section-head directory-heading">
         <h1>
-          {{ !results.length && suggested.length ? '相关流程' : heading
-          }}<span class="total">{{ results.length || suggested.length }}</span>
+          {{
+            !results.length && toolMatches.length
+              ? '相关研发工具'
+              : !results.length && suggested.length
+                ? '相关流程'
+                : heading
+          }}<span class="total">{{ results.length || toolMatches.length || suggested.length }}</span>
         </h1>
-        <div class="tools">
+        <a
+          class="install-tip"
+          v-if="!terms.length && !category && !ranking && !latest && !promoted && !favorites"
+          href="#/guide"
+          >点「AI 安装」复制提示词，粘贴到项目对话即可</a
+        >
+        <div v-if="results.length || !toolMatches.length" class="tools">
           <label v-if="!ranking" class="order"
             ><ChartNoAxesColumn :size="16" />{{ sort }}<ChevronDown :size="15" />
             <select v-model="sort" aria-label="排序方式">
@@ -326,6 +352,12 @@ const heading = computed(() =>
           ><b>查看流程 <ArrowRight :size="14" /></b
         ></a>
       </div>
+      <div v-if="toolMatches.length" class="tool-matches">
+        <a :href="toolMatches[0].url">研发工具怎么选 <ArrowRight :size="15" /></a>
+        <a v-for="tool in toolMatches" :key="tool.id" :href="tool.url"
+          >{{ tool.name }}<span v-if="terms.length"> · {{ tool.task }}</span></a
+        >
+      </div>
       <p v-if="state === 'error'" class="hint">
         站内人气统计暂时无法连接。<button class="text-link" @click="refresh">重试</button>
       </p>
@@ -401,14 +433,17 @@ const heading = computed(() =>
               ><Eye />{{ state === 'ready' ? compact(stats[s.id].views) : '–' }}</span
             >
             <Vote :skill="s" @like="emit('like', $event)" />
-            <a
-              class="download"
-              :href="s.zip"
-              :download="s.id + '.zip'"
-              :aria-label="'下载 ' + s.displayName"
-              :title="'下载 ZIP · ' + s.prettySize"
-              ><Download :size="15" />下载</a
-            >
+            <div class="card-install">
+              <InstallButton compact :skill="s" />
+              <a
+                class="download"
+                :href="s.zip"
+                :download="s.id + '.zip'"
+                :aria-label="'下载 ' + s.displayName"
+                :title="'下载 ZIP · ' + s.prettySize"
+                ><Download :size="16" /><span>下载</span></a
+              >
+            </div>
           </div>
         </article>
       </section>
@@ -418,7 +453,7 @@ const heading = computed(() =>
         <p>点击技能右上角的书签，下次就能在这里找到它。</p>
         <a href="#/" class="btn primary">浏览技能库</a>
       </section>
-      <section v-else-if="!suggested.length" class="empty">
+      <section v-else-if="!suggested.length && !toolMatches.length" class="empty">
         <SearchX :size="34" />
         <h2>没有匹配的技能</h2>
         <p>可以换个关键词，或试试其他分类。</p>

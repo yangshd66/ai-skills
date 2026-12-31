@@ -84,6 +84,7 @@ async function upstream(s) {
     const support = new Set(selected.map((item) => item.licensePath))
     if (s.repo === 'frankchu91/elemental-agent-skills') support.add('tools/elemental.py')
     if (s.repo === 'anthropics/skills') support.add('THIRD_PARTY_NOTICES.md')
+    if (s.repo === 'tt-a1i/archify') for (const path of ['NOTICE', 'LICENSE-MIT']) support.add(path)
     if (s.repo === 'eternityspring/shuohao-skills') support.add('NOTICE')
     let total = 0
     const files = unzipSync(bytes, {
@@ -126,6 +127,8 @@ async function archive(s) {
     else add(path.slice(s.path.length + 1), files[path])
   }
   if (s.repo === 'eternityspring/shuohao-skills') add('upstream/NOTICE', files.NOTICE)
+  if (s.id === 'archify-pr')
+    for (const name of ['NOTICE', 'LICENSE-MIT']) add('upstream/' + name, files[name])
   if (!included(s, s.licensePath)) add('upstream/' + s.licensePath, files[s.licensePath])
   if (s.repo === 'vercel-labs/agent-skills') {
     for (const file of ['LICENSE', 'NOTICE.md', 'web-interface-guidelines-LICENSE']) {
@@ -173,6 +176,12 @@ function inspect(s, bytes) {
     )
   }
   if (s.repo === 'eternityspring/shuohao-skills') read('upstream/NOTICE')
+  if (s.id === 'archify-pr') {
+    read('upstream/NOTICE')
+    read('upstream/LICENSE-MIT')
+    read('bin/archify-pr.mjs')
+    assert.equal(records.find((r) => r.id === 'archify')?.ref, s.ref, '请一同核对 Archify 核心版本')
+  }
   if (s.id === 'project-goals') {
     read('templates/GOALS.md')
     assert(read('scripts/elemental.py').includes('def check_goals('))

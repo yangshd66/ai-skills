@@ -2227,3 +2227,226 @@ nav a {
     font-size: 11px;
   }
 }
+
+/* Keep the two actions clear of the stretched card link. */
+.card-install {
+  position: relative;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.card-install .download {
+  padding-inline: 8px;
+  min-width: 32px;
+}
+.card-install .download span {
+  display: none;
+}
+@container (min-width: 372px) {
+  .card-install .download span {
+    display: inline;
+  }
+}
+@container (max-width: 317px) {
+  .results .card-bottom,
+  .results.rows .card-bottom {
+    gap: 8px;
+  }
+  .card-install {
+    gap: 5px;
+  }
+  .card-install .btn.ai-install.compact {
+    padding-inline: 6px;
+  }
+  .card-bottom .metric,
+  .card-bottom .vote {
+    font-size: 12px;
+    gap: 3px;
+  }
+}
+@container (max-width: 276px) {
+  .card-bottom > .metric:first-child svg,
+  .card-install .ai-install svg {
+    display: none;
+  }
+  .results .card-bottom {
+    gap: 6px;
+  }
+}
+.card-bottom {
+  flex-wrap: wrap;
+}
+@media (min-width: 761px) {
+  .rows .card-bottom {
+    flex: none;
+  }
+  .rows .card-install .download span {
+    display: none;
+  }
+}
+.quick-install {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 16px;
+  align-items: center;
+  padding: 15px;
+  margin-top: 21px;
+  border-radius: 10px;
+  background: #f4f8fc;
+  border: 1px solid #e0e9f5;
+  color: #233f62;
+  font-size: 14px;
+}
+.quick-install .btn.ai-install {
+  background: #fff;
+  min-height: 44px;
+}
+.quick-install > div {
+  flex: 1 1 245px;
+}
+.quick-install strong {
+  font-weight: 600;
+}
+.story .quick-install p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.quick-install details[open] {
+  width: 100%;
+}
+.quick-install summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-size: 13px;
+}
+.quick-install pre,
+.install-preview {
+  padding: 12px;
+  margin: 10px 0 0;
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  background: white;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.8;
+  font-family: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.quick-install + .actions {
+  margin-top: 14px;
+}
+.guide-install {
+  margin-block: 15px 10px;
+}
+.manual-copy {
+  width: min(570px, 93vw);
+  padding: 22px;
+  border: 0;
+  border-radius: 14px;
+  color: inherit;
+}
+.manual-copy::backdrop {
+  background: #12234270;
+}
+.manual-copy h2 {
+  font-size: 19px;
+}
+.manual-copy p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 8px 0 14px;
+}
+.manual-copy textarea {
+  display: block;
+  width: 100%;
+  height: min(38dvh, 350px);
+  font: 14px/1.7 monospace;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 12px;
+  color: inherit;
+}
+.manual-copy .actions {
+  margin-top: 16px;
+  justify-content: flex-end;
+}
+.toast {
+  width: max-content;
+  max-width: calc(100vw - 28px);
+  white-space: normal;
+  text-align: center;
+}
+@media (max-width: 660px) {
+  .quick-install {
+    padding: 12px;
+  }
+  .quick-install .ai-install {
+    width: 100%;
+  }
+  .quick-install > div {
+    flex-basis: 100%;
+  }
+  .quick-install > div strong {
+    font-size: 13px;
+  }
+}
+.tool-matches {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+  gap: 6px 20px;
+}
+.by-role .tool-matches {
+  margin: 17px 0;
+}
+.workspace .tool-matches a {
+  display: inline-flex;
+  align-items: center;
+  color: #425775;
+  font-size: 14px;
+  line-height: 1.9;
+  font-weight: 500;
+}
+.workspace .tool-matches a:first-child {
+  font-weight: 630;
+  color: var(--blue);
+  gap: 5px;
+}
+.tool-matches a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 600px) {
+  .tool-matches {
+    padding: 9px 12px;
+    gap: 4px 15px;
+  }
+  .tool-matches a:first-child {
+    width: 100%;
+  }
+  .workspace .tool-matches a {
+    font-size: 13px;
+  }
+}
+.install-tip {
+  color: #546c8b;
+  font-size: 13px;
+  margin-right: auto;
+}
+.install-tip:hover {
+  color: var(--blue);
+  text-decoration: underline;
+}
+@media (max-width: 1100px) {
+  .install-tip {
+    display: none;
+  }
+}

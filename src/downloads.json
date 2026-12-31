@@ -4,6 +4,11 @@
     "files": 6,
     "sha256": "60d98588ee591f505505c5c549c330f9006b3cd2a65e0acc82f5602c5d27fddb"
   },
+  "archify-pr": {
+    "size": 12342,
+    "files": 7,
+    "sha256": "eec1ac40566af45e2bb7b057e1177016daa8ed2ade108fc1b87a839c66141d9a"
+  },
   "archify": {
     "size": 6524333,
     "files": 815,

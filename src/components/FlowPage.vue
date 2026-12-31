@@ -13,6 +13,8 @@ import {
   RotateCcw,
 } from '@lucide/vue'
 import { flows, clients, type Flow, type Choice, type Selection } from '../flows'
+import InstallButton from './InstallButton.vue'
+import { flowInstallation } from '../installation'
 import SkillIcon from './SkillIcon.vue'
 const props = defineProps<{ flow: Flow }>()
 defineEmits<{ copy: [text: string] }>()
@@ -40,6 +42,7 @@ const current = computed(() =>
 const selection = computed<Selection>(() =>
   current.value.flatMap((choice, i) => (choice ? [{ title: flow.steps[i].title, choice }] : [])),
 )
+const installPrompt = computed(() => flowInstallation(flow, client.value, selection.value))
 const starter = computed(
   () =>
     client.value.prefix +
@@ -251,14 +254,29 @@ async function download() {
                 <option v-for="c in clients" :key="c.name">{{ c.name }}</option>
               </select>
             </label>
-            <button class="btn primary" :disabled="busy" @click="download">
+            <InstallButton :prompt="installPrompt" :disabled="busy" />
+            <button
+              class="btn secondary zip-action"
+              :disabled="busy"
+              @click="download"
+              aria-label="下载组合 ZIP"
+              title="下载组合 ZIP"
+            >
               <LoaderCircle v-if="busy" class="spin" :size="17" /><Download v-else :size="17" />
-              {{ busy ? '正在校验和打包…' : '下载组合 ZIP' }}
+              <span>{{ busy ? '正在校验和打包…' : '下载组合 ZIP' }}</span>
             </button>
             <p v-if="message" class="result" :class="{ error }" role="status">{{ message }}</p>
           </div>
+          <p class="note">
+            粘贴到 {{ client.name }} 的项目对话中，AI
+            会先查重，再按当前选择补齐。冲突项保留原样，等你确认。
+          </p>
           <details class="launch">
-            <summary><FileText :size="16" />如何导入与开始 <ChevronDown :size="14" /></summary>
+            <summary><FileText :size="16" />查看安装提示词 <ChevronDown :size="14" /></summary>
+            <pre class="install-preview">{{ installPrompt }}</pre>
+          </details>
+          <details class="launch">
+            <summary><FileText :size="16" />手动导入 ZIP 与开始 <ChevronDown :size="14" /></summary>
             <p>
               解压到空目录，审阅隐藏目录 <code>{{ client.folder }}</code> 中的技能和脚本。用
               {{ client.name }} 打开包含《流程指南.md》的项目文件夹，新建会话。
@@ -271,7 +289,7 @@ async function download() {
             </div>
           </details>
           <p class="note">
-            含所选技能、流程指南、{{ flow.template }}和实操教程。依赖需另装，解压后先审阅文件。{{
+            ZIP 含所选技能、流程指南、{{ flow.template }}和实操教程。依赖需另装，解压后先审阅文件。{{
               persisted ? '选择保存在本机。' : '当前浏览器无法保存选择。'
             }}
           </p>
@@ -587,7 +605,11 @@ ol {
 .bundle li a:hover {
   color: var(--blue);
 }
-.btn.primary {
+.mobile-bar {
+  display: grid;
+  gap: 9px;
+}
+.mobile-bar .btn {
   width: 100%;
   min-height: 43px;
   font-size: 15px;
@@ -708,10 +730,18 @@ ul li::marker {
   .mobile-client:focus-within {
     outline: 2px solid var(--blue);
   }
-  .btn.primary {
+  .mobile-bar .btn {
     width: auto;
     font-size: 14px;
     min-height: 38px;
+  }
+  .mobile-bar {
+    gap: 6px;
+  }
+  .mobile-bar .ai-install {
+    margin-left: auto;
+    padding: 0 10px;
+    gap: 5px;
   }
   .result {
     width: 100%;
@@ -720,6 +750,27 @@ ul li::marker {
   .stage,
   aside {
     scroll-margin-block: 6rem;
+  }
+}
+@media (max-width: 545px) {
+  .zip-action span {
+    display: none;
+  }
+  .mobile-bar .zip-action {
+    padding: 0;
+    min-width: 36px;
+  }
+}
+@media (max-width: 394px) {
+  .mobile-bar .ai-install {
+    padding: 0 6px;
+    font-size: 13px;
+  }
+  .mobile-client {
+    font-size: 12px;
+  }
+  .mobile-bar {
+    padding-inline: 8px;
   }
 }
 @media (max-width: 730px) {
@@ -786,10 +837,6 @@ ul li::marker {
   .choices small {
     font-size: 12px;
   }
-  .btn.primary {
-    padding: 0 10px;
-    font-size: 13px;
-  }
 }
 @media (max-width: 360px) {
   .stage-head h3 {
@@ -798,8 +845,12 @@ ul li::marker {
   .stage-head span {
     display: none;
   }
+  .mobile-bar .ai-install :deep(svg) {
+    display: none;
+  }
   .mobile-client {
-    font-size: 12px;
+    font-size: 11px;
+    gap: 2px;
   }
 }
 

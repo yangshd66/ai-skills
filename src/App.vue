@@ -1,14 +1,18 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, provide, ref, watch, watchEffect } from 'vue'
 import { ArrowLeft, ArrowUpRight, Search, X } from '@lucide/vue'
 import { refresh, vote, recordView } from './feedback'
 import { repository, skills, submitUrl } from './catalog'
 import { flows } from './flows'
 import { roles } from './roles'
+import DeveloperTools from './components/DeveloperTools.vue'
+import { developerTools } from './developerTools'
 import RolePage from './components/RolePage.vue'
 import FlowPage from './components/FlowPage.vue'
 import Directory from './components/Directory.vue'
 import Detail from './components/Detail.vue'
+import InstallButton from './components/InstallButton.vue'
+import { copyKey } from './installation'
 import InstallGuide from './components/InstallGuide.vue'
 import GitMark from './components/GitMark.vue'
 
@@ -34,6 +38,11 @@ const flow = computed(
 )
 const role = computed(
   () => roles.find((r) => r.url === route.value) ?? (route.value === '#/roles' ? roles[0] : undefined),
+)
+const tool = computed(
+  () =>
+    developerTools.find((t) => t.url === route.value) ??
+    (route.value === '#/tools' ? developerTools[0] : undefined),
 )
 const overview = computed(() => showingList.value || !!flow.value || !!role.value)
 const skill = computed(() => skills.find((s) => s.url === route.value))
@@ -61,14 +70,22 @@ function toggle(id: string) {
     notify('浏览器未开放存储，收藏仅在本次页面有效')
   }
 }
-async function copy(text: string) {
+const manual = ref<HTMLDialogElement>()
+const contents = ref<HTMLTextAreaElement>()
+const copyText = ref('')
+const exampleSkill = skills.find((s) => s.id === 'frontend-design')!
+async function copy(text: string, notice = '已复制到剪贴板') {
   try {
     await navigator.clipboard.writeText(text)
-    notify('已复制到剪贴板')
+    notify(notice)
   } catch {
-    window.prompt('请手动复制', text)
+    copyText.value = text
+    await nextTick()
+    manual.value?.showModal()
+    contents.value?.select()
   }
 }
+provide(copyKey, copy)
 let offset = 0
 let searching = false
 async function navigate() {
@@ -110,6 +127,7 @@ function onSearch(event: Event) {
 }
 function shortcut(e: KeyboardEvent) {
   if (
+    !manual.value?.open &&
     e.key === '/' &&
     !e.metaKey &&
     !e.ctrlKey &&
@@ -133,6 +151,7 @@ watch(
 watchEffect(() => {
   const name =
     skill.value?.title ||
+    (tool.value && tool.value.name + ' · 研发工具') ||
     (role.value && role.value.name + ' · 角色指南') ||
     flow.value?.title ||
     (route.value === '#/douyin'
@@ -173,7 +192,7 @@ onUnmounted(() => {
       >
       <nav aria-label="主导航">
         <a href="#/" :aria-current="route === '#/' ? 'page' : undefined" @click="home">技能库</a>
-        <a href="#/roles" aria-label="角色指南" :aria-current="role ? 'page' : undefined"
+        <a href="#/roles" aria-label="角色指南" :aria-current="role || tool ? 'page' : undefined"
           >角色<span>指南</span></a
         >
         <a href="#/flows" aria-label="流程推荐" :aria-current="flow ? 'page' : undefined"
@@ -227,7 +246,8 @@ onUnmounted(() => {
         @clear="query = ''"
       />
     </div>
-    <RolePage v-if="role" :key="role.id" :role="role" @copy="copy" />
+    <DeveloperTools v-if="tool" :tool="tool" :back="back" @copy="copy" />
+    <RolePage v-else-if="role" :key="role.id" :role="role" @copy="copy" />
     <FlowPage v-else-if="flow" :key="flow.id" :flow="flow" @copy="copy" />
     <Detail
       v-else-if="skill"
@@ -247,13 +267,23 @@ onUnmounted(() => {
       >
       <article class="story">
         <h1>安装指南</h1>
+        <h2>把安装交给 AI</h2>
         <p>
-          每个 Skill 都是一个文件夹，入口为 <code>SKILL.md</code>。以下以
-          <a class="text-link" href="#/skill/frontend-design">Frontend Design</a>
-          为例，演示如何只在当前项目启用它。
+          在技能卡片点「AI 安装」，或在详情页、流程页点「复制 AI 安装提示词」。用 Codex 或 Claude Code
+          打开目标项目，粘贴并发送即可。下面用
+          <a class="text-link" :href="exampleSkill.url">Frontend Design</a> 试一次。
+        </p>
+        <InstallButton class="guide-install" :skill="exampleSkill" />
+        <p>
+          提示词会请 AI
+          先检查现有技能，复用合适的版本，只安装缺项。遇到同名或定制版，先给出差异和建议。最后请核对实际路径与验证结果，必要时重开会话。
+        </p>
+        <p>
+          复制时网站不会检查或修改你的电脑。接收提示词的 AI
+          需要能联网和写入当前项目。离线、没有权限或需要逐个审阅时，可以按下面的方式手动安装。
         </p>
         <section>
-          <h2>1. 下载并检查</h2>
+          <h2>1. 手动下载并检查</h2>
           <p>
             从详情页下载独立 ZIP，解压到临时目录。对照页面上的上游版本和 SHA-256
             校验值，阅读技能说明和脚本，确认是否需要安装依赖、联网、写文件或调用付费服务。仅启用你信任的内容。
@@ -288,5 +318,20 @@ onUnmounted(() => {
       /></a>
     </div>
   </footer>
+  <dialog ref="manual" class="manual-copy" aria-labelledby="manual-heading" @close="copyText = ''">
+    <h2 id="manual-heading">手动复制</h2>
+    <p>浏览器未允许自动复制。文本已选中，请使用系统的复制操作。</p>
+    <textarea
+      ref="contents"
+      readonly
+      :value="copyText"
+      aria-label="待复制内容"
+      @focus="contents?.select()"
+    />
+    <div class="actions">
+      <button class="btn secondary" @click="contents?.select()">全选文本</button>
+      <button class="btn primary" @click="manual?.close()">关闭</button>
+    </div>
+  </dialog>
   <div role="status" class="toast" v-show="toast">{{ toast }}</div>
 </template>

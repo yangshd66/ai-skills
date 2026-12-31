@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import {
   Download,
+  ArrowUpRight,
   Copy,
   BookOpenCheck,
   Route,
@@ -9,8 +10,11 @@ import {
   CircleCheck,
   FileText,
 } from '@lucide/vue'
+import { developerTools } from '../developerTools'
 import { roles, type Role } from '../roles'
 import { repository } from '../catalog'
+import InstallButton from './InstallButton.vue'
+import { flowInstallation } from '../installation'
 import SkillIcon from './SkillIcon.vue'
 const props = defineProps<{ role: Role }>()
 defineEmits<{ copy: [text: string] }>()
@@ -68,6 +72,7 @@ const review = computed(
           <p>{{ why }}</p>
           <div>
             <a :href="skill.url"><SkillIcon :skill="skill" />{{ skill.displayName }}</a>
+            <InstallButton compact :skill="skill" />
             <a
               :href="skill.zip"
               :download="skill.id + '.zip'"
@@ -77,6 +82,10 @@ const review = computed(
             /></a>
           </div>
         </article>
+      </div>
+      <div class="tool-matches" v-if="role.id === 'developer'">
+        <a href="#/tools">研发工具怎么选 <ArrowUpRight :size="15" /></a>
+        <a v-for="tool in developerTools" :href="tool.url" :key="tool.id">{{ tool.name }}</a>
       </div>
       <div class="role-columns">
         <section class="path-box">
@@ -113,7 +122,10 @@ const review = computed(
               </button>
             </details>
           </div>
-          <a :href="role.flow.url" class="btn primary"><Download :size="17" />选择步骤并下载组合</a>
+          <div class="role-install">
+            <InstallButton :prompt="flowInstallation(role.flow)" label="复制主线 AI 安装提示词" />
+            <a :href="role.flow.url" class="btn primary"><Download :size="17" />自选步骤与下载</a>
+          </div>
         </section>
         <section class="model-box">
           <h2><MessagesSquare />模型分工建议</h2>
@@ -387,8 +399,23 @@ a {
   margin-top: 13px;
   font-size: 14px;
 }
-.path-box .primary {
+.solo .ai-install {
+  margin-left: auto;
+}
+.solo > div {
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.solo > div > a:first-child {
+  flex: 1 1 135px;
+}
+.role-install {
   margin-top: 17px;
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.path-box .primary {
   width: fit-content;
   color: white;
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 import { ArrowLeft, ArrowUpRight, BookOpen, CircleAlert, Copy, Download, Link2, Eye } from '@lucide/vue'
 import { repository, skills, compact, evidenceFor, videoLinks, type Skill } from '../catalog'
 import { recommendations, state, stats } from '../feedback'
@@ -7,14 +7,20 @@ import SkillIcon from './SkillIcon.vue'
 import GitMark from './GitMark.vue'
 import SaveButton from './SaveButton.vue'
 import InstallGuide from './InstallGuide.vue'
-import { flows } from '../flows'
+import InstallButton from './InstallButton.vue'
+import { skillInstallation } from '../installation'
+import { flows, type Client } from '../flows'
 import PackagePreview from './PackagePreview.vue'
 import Vote from './Vote.vue'
 const GuideText = defineAsyncComponent(() => import('./GuideText.vue'))
 const props = defineProps<{ skill: Skill; saved: boolean; back: string }>()
 defineEmits<{ copy: [text: string]; toggle: []; like: [id: string] }>()
 const link = () => location.href
+const client = ref<Client>()
+const prompt = computed(() => skillInstallation(props.skill, client.value))
 const companion: Record<string, string> = {
+  archify: 'archify-pr',
+  'archify-pr': 'archify',
   'project-goals': 'empirical-research',
   'empirical-research': 'project-goals',
   'story-long-scan': 'story-long-analyze',
@@ -112,6 +118,17 @@ const video: Record<string, string> = {
           </div>
         </div>
         <p class="lead">{{ skill.intro }}</p>
+        <div class="quick-install">
+          <InstallButton :prompt="prompt" />
+          <div>
+            <strong>粘贴到{{ client ? ' ' + client.name : '项目的 AI' }} 对话中</strong>
+            <p>先检查已有技能，只补缺项，冲突时保留原配置。</p>
+          </div>
+          <details>
+            <summary>查看提示词</summary>
+            <pre>{{ prompt }}</pre>
+          </details>
+        </div>
         <div class="actions">
           <a class="btn primary" :href="skill.zip" :download="skill.id + '.zip'"
             ><Download :size="17" />下载 ZIP <span>{{ skill.prettySize }}</span></a
@@ -234,7 +251,7 @@ const video: Record<string, string> = {
         </section>
         <section>
           <h2><BookOpen />安装到项目</h2>
-          <InstallGuide :id="skill.id" @copy="$emit('copy', $event)" />
+          <InstallGuide :id="skill.id" @client="client = $event" @copy="$emit('copy', $event)" />
         </section>
         <section v-if="includedIn.length">
           <h2>配合其他技能使用</h2>

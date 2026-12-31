@@ -1,13 +1,21 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { ArrowUpRight, Copy } from '@lucide/vue'
+import { clients, type Client } from '../flows'
 const props = withDefaults(defineProps<{ id?: string }>(), { id: 'frontend-design' })
-defineEmits<{ copy: [text: string] }>()
-const tools = [
-  { name: 'Codex', folder: '.agents/skills/', url: 'https://developers.openai.com/codex/skills/' },
-  { name: 'Claude Code', folder: '.claude/skills/', url: 'https://code.claude.com/docs/en/skills' },
-]
+const emit = defineEmits<{ copy: [text: string]; client: [client: Client] }>()
+const tools = clients.map((c) => ({
+  ...c,
+  url:
+    c.name === 'Codex'
+      ? 'https://developers.openai.com/codex/skills/'
+      : 'https://code.claude.com/docs/en/skills',
+}))
 const target = ref(tools[0])
+function selectClient(tool: (typeof tools)[number]) {
+  target.value = tool
+  emit('client', tool)
+}
 const path = computed(() => target.value.folder + props.id + '/SKILL.md')
 </script>
 
@@ -18,11 +26,15 @@ const path = computed(() => target.value.folder + props.id + '/SKILL.md')
         v-for="tool in tools"
         :key="tool.name"
         :aria-pressed="target.name === tool.name"
-        @click="target = tool"
+        @click="selectClient(tool)"
       >
         {{ tool.name }}
       </button>
     </div>
+    <p v-if="id === 'archify-pr'">
+      先核对同级的 <a class="text-link" href="#/skill/archify">Archify 核心</a> 能否处理
+      PR。上方安装提示词包含缺少核心时的补装步骤。
+    </p>
     <p v-if="id === 'short-drama-director'">
       这是多目录套装。先在空白测试项目里审阅文件。打开解压后含有 WIKI_INDEX.md 的目录，将其中的总控、10
       个引擎、说明和脚本一起放入

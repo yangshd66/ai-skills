@@ -125,6 +125,7 @@ export interface Snapshot {
 }
 const icons: Record<string, Component> = {
   archify: Workflow,
+  'archify-pr': GitBranch,
   'project-goals': ListChecks,
   'empirical-research': FlaskConical,
   'story-long-scan': ChartSpline,
@@ -215,6 +216,7 @@ const picks = [
   'short-drama-director',
   'project-goals',
   'empirical-research',
+  'archify-pr',
   'worldbuilding',
   'short-drama-video-prompts',
   'pdf',

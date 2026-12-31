@@ -1,10 +1,30 @@
 # AI Skills
 
-AI Skills 是一个面向中文用户的开源技能下载站。按你想完成的任务挑选技能，阅读使用示例，检查源文件，再下载独立的 ZIP。目前收录了 25 个上游仓库的 68 个技能，覆盖 6 个使用场景和 35 个细分任务。
+AI Skills 是一个面向中文用户的开源技能库。按任务挑选技能，复制安装提示词交给 AI，也可以先查看源文件再下载 ZIP。目前收录了 25 个上游仓库的 69 个技能，覆盖 6 个使用场景和 35 个细分任务。
 
-**[浏览技能库](https://yangshd66.github.io/ai-skills/)** · [角色指南](https://yangshd66.github.io/ai-skills/#/roles) · [抖音选品](https://yangshd66.github.io/ai-skills/#/douyin) · [本期上新](https://yangshd66.github.io/ai-skills/#/new) · [人气排行](https://yangshd66.github.io/ai-skills/#/ranking) · [安装指南](https://yangshd66.github.io/ai-skills/#/guide) · [推荐技能](https://github.com/yangshd66/ai-skills/issues/new?template=skill.yml) · [参与维护](CONTRIBUTING.md)
+**[浏览技能库](https://yangshd66.github.io/ai-skills/)** · [角色指南](https://yangshd66.github.io/ai-skills/#/roles) · [研发工具](https://yangshd66.github.io/ai-skills/#/tools) · [抖音选品](https://yangshd66.github.io/ai-skills/#/douyin) · [本期上新](https://yangshd66.github.io/ai-skills/#/new) · [人气排行](https://yangshd66.github.io/ai-skills/#/ranking) · [安装指南](https://yangshd66.github.io/ai-skills/#/guide) · [推荐技能](https://github.com/yangshd66/ai-skills/issues/new?template=skill.yml) · [参与维护](CONTRIBUTING.md)
 
 [![AI Skills 首页，按使用场景选择技能并直接下载](.github/preview.webp)](https://yangshd66.github.io/ai-skills/)
+
+## 复制给 AI 安装
+
+点卡片上的「AI 安装」或详情里的「复制 AI 安装提示词」，粘贴到有联网和文件操作权限的项目对话中。详情页可以展开查看完整提示词。网站只复制文本，实际检查和安装由接收提示词的助手完成。
+
+- **已有技能**　先核对来源、版本和触发条件。相同或兼容的直接复用，有重叠时明确分工。遇到同名异源或本地定制版，保留原文件，暂停冲突项和依赖步骤，等你确认。
+- **新技能**　提示词包含每个包的公开地址、大小、SHA-256 和上游版本。要求助手先校验再审阅，只补缺项，不自动运行脚本或改全局配置。请检查它返回的路径、冲突项与试用指令。
+- **多项组合**　角色页可以直接复制主线。需要换技能、增减可选项或指定客户端时，到[流程推荐](https://yangshd66.github.io/ai-skills/#/flows)调整后复制。组合中的步骤与交接说明随选择变化。
+- **离线或权限受限**　保留手动 ZIP 下载，按[安装指南](https://yangshd66.github.io/ai-skills/#/guide)核对包内容和目标目录。
+
+## 研发工具怎么选
+
+[完整对照和可复制的接入示例](https://yangshd66.github.io/ai-skills/#/tools)按任务区分本地技能、命令行工具与远程 MCP。每项都提供一条已有工具可直接试用的示例。
+
+| 当前问题 | 优先选用 | 适用边界 |
+| --- | --- | --- |
+| 依赖版本的接口怎么用 | [Context7](https://context7.com/docs/resources/all-clients) | 查公开文档，核实检索结果是否匹配项目实际版本 |
+| 陌生的开源仓库从哪里读 | [DeepWiki](https://docs.devin.ai/work-with-devin/deepwiki-mcp) | 查公开仓库结构，回到具体提交核对源码 |
+| 经常要跨仓追踪调用 | [Graphify](https://github.com/Graphify-Labs/graphify) | 先选本地纯代码模式，按需考虑文档语义分析 |
+| 向团队讲清系统和改动 | [Archify](guides/archify.md) 与 [Archify PR](guides/archify-pr.md) | 普通制图用核心，评审变更再加配套技能，远程发布需单独确认 |
 
 ## 按角色学习
 
@@ -26,7 +46,7 @@ AI Skills 是一个面向中文用户的开源技能下载站。按你想完成�
 | [短剧拍摄与制作](https://yangshd66.github.io/ai-skills/#/flows/drama) | 分集大纲 → 试拍剧本 → 服装道具 → 文字或配音分镜 → 剪辑 → 审片 | [短剧试拍场记表](src/flows/drama-template.md) |
 | [机械专业课程设计](https://yangshd66.github.io/ai-skills/#/flows/mechanical) | 工程图 PDF 或笔记 → 实测数据核算 → Word 报告 → 可选答辩演示 | [机械课程记录模板](src/flows/mechanical-template.md) |
 
-选择 Codex 或 Claude Code 后点「下载组合 ZIP」。浏览器逐个校验所选技能，再将它们整理到项目的 `.agents/skills/` 或 `.claude/skills/`。解压到空目录，先阅读 `流程指南.md` 和脚本，再用所选客户端打开包含指南的项目文件夹。每步都有示例指令、交接说明和原始许可。组合包不安装运行依赖，拍摄或生成画面另需设备或服务。机械课程示例用于读图记录和实验汇报，CAD 建模与工程校核需单独完成。
+选择 Codex 或 Claude Code 后点「复制 AI 安装提示词」。如果想保留离线副本，点「下载组合 ZIP」。浏览器逐个校验所选技能，再将它们整理到项目的 `.agents/skills/` 或 `.claude/skills/`。解压到空目录，先阅读 `流程指南.md` 和脚本，再用所选客户端打开包含指南的项目文件夹。每步都有示例指令、交接说明和原始许可。组合包不安装运行依赖，拍摄或生成画面另需设备或服务。机械课程示例用于读图记录和实验汇报，CAD 建模与工程校核需单独完成。
 
 ## 抖音选品
 
@@ -66,7 +86,7 @@ AI Skills 是一个面向中文用户的开源技能下载站。按你想完成�
 - 访客无需登录即可点赞或取消。打开详情后，同一浏览器对同一技能每天按北京时间计一次浏览。浏览器向[站内统计服务](https://ai-skills-feedback-ysd.amusingemery64.chatgpt.site/v1/stats)发送随机标识、技能 ID 和动作。统计表按技能保存标识散列、最近浏览日及计数，公开接口只返回汇总。更换设备或清除站点数据会重置身份，统计无法代表独立人数。
 - 顶部的 GitHub Star 链接打开本站的项目仓库。访客可以自行决定是否点亮 Star。
 
-## 下载与安装
+## 手动下载与安装
 
 1. 在详情页选择「查看文件」，先阅读 `SKILL.md` 和脚本。预览会在浏览器内校验 ZIP 并以纯文本展示，需通过 HTTPS 或 localhost 访问。
 2. 下载对应 ZIP 并解压。保留所有子目录和许可文件。按 [Codex](https://developers.openai.com/codex/skills/) 或 [Claude Code](https://code.claude.com/docs/en/skills) 的说明，把技能目录放进项目的 `.agents/skills/` 或 `.claude/skills/`。
