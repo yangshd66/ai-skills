@@ -1,4 +1,4 @@
-import{unzipSync as h,strToU8 as p,zipSync as u}from"./browser-_UCOGylI.js";import{g as b}from"./guides-CCxKhzKz.js";import{v as g,r as y}from"./index-DTX3lZhy.js";const A=`# 研发验证记录
+import{unzipSync as h,strToU8 as p,zipSync as u}from"./browser-_UCOGylI.js";import{g as b}from"./guides-QQrXibwO.js";import{v as g,r as y}from"./index-C9JRL-7B.js";const A=`# 研发验证记录
 
 复制本页用于一个改动。下方任务和预期是练习样例，实际结果留给执行者填写。只查故障时可直接填写第 3 节，带上环境、预期和复现数据。
 
