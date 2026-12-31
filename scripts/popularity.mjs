@@ -28,7 +28,6 @@ async function snapshot({ id, repo }) {
   if (!/^[a-z0-9-]+$/.test(id)) throw Error(id)
   const page = 'https://skills.sh/' + repo + '/' + id
   const data = old[id]?.page === page ? old[id] : { page }
-  if (github.has(repo)) Object.assign(data, { stars: github.get(repo), starsDate: day })
   try {
     const { stdout } = await run('curl', ['-fsSL', '--max-time', '24', '--retry', '1', page], {
       maxBuffer: 8_000_000,
@@ -56,13 +55,22 @@ async function snapshot({ id, repo }) {
   }
   result[id] = data
 }
-const pending = entries.filter((s) => !process.argv.includes('--missing') || !old[s.id]?.installs)
+const pending = entries.filter(
+  (s) =>
+    !process.argv.includes('--missing') ||
+    !old[s.id]?.installs ||
+    old[s.id]?.page !== 'https://skills.sh/' + s.repo + '/' + s.id,
+)
 Object.assign(result, old)
 await Promise.all(
   Array.from({ length: 4 }, async () => {
     while (pending.length) await snapshot(pending.shift())
   }),
 )
+// Keep the repository-wide Star count consistent even when only missing installs were refreshed.
+for (const { id, repo } of entries) {
+  if (github.has(repo)) Object.assign(result[id], { stars: github.get(repo), starsDate: day })
+}
 writeFileSync(
   file,
   JSON.stringify(Object.fromEntries(entries.map(({ id }) => [id, result[id]])), null, 2) + '\n',

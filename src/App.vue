@@ -21,7 +21,8 @@ const saved = ref(bookmarks())
 const query = ref('')
 const route = ref(location.hash || '#/')
 const back = ref('#/')
-const showingList = computed(() => ['#/', '#/favorites', '#/ranking'].includes(route.value))
+const showingList = computed(() => ['#/', '#/favorites', '#/ranking', '#/new'].includes(route.value))
+const activeDirectory = computed(() => (showingList.value ? route.value : back.value))
 const skill = computed(() => skills.find((s) => s.url === route.value))
 const guide = computed(() => route.value === '#/guide')
 const directory = ref<InstanceType<typeof Directory>>()
@@ -112,13 +113,15 @@ watch(
 watchEffect(() => {
   const name =
     skill.value?.title ||
-    (route.value === '#/ranking'
-      ? '人气排行'
-      : guide.value
-        ? '安装指南'
-        : route.value === '#/favorites'
-          ? '我的收藏'
-          : '发现实用的 AI 技能')
+    (route.value === '#/new'
+      ? '本期上新'
+      : route.value === '#/ranking'
+        ? '人气排行'
+        : guide.value
+          ? '安装指南'
+          : route.value === '#/favorites'
+            ? '我的收藏'
+            : '发现实用的 AI 技能')
   document.title = name + ' · AI Skills'
 })
 onMounted(() => {
@@ -146,6 +149,7 @@ onUnmounted(() => {
       >
       <nav aria-label="主导航">
         <a href="#/" :aria-current="route === '#/' ? 'page' : undefined" @click="home">技能库</a>
+        <a href="#/new" :aria-current="route === '#/new' ? 'page' : undefined">本期上新</a>
         <a href="#/ranking" :aria-current="route === '#/ranking' ? 'page' : undefined">人气排行</a>
         <a href="#/favorites" :aria-current="route === '#/favorites' ? 'page' : undefined">我的收藏</a>
         <a href="#/guide" :aria-current="guide ? 'page' : undefined">安装指南</a>
@@ -180,11 +184,12 @@ onUnmounted(() => {
       <Directory
         ref="directory"
         :query="query"
-        :ranking="route === '#/ranking'"
+        :ranking="activeDirectory === '#/ranking'"
+        :latest="activeDirectory === '#/new'"
         @like="like"
         @search="query = $event"
         :saved="saved"
-        :favorites="route === '#/favorites'"
+        :favorites="activeDirectory === '#/favorites'"
         @toggle="toggle"
         @clear="query = ''"
       />

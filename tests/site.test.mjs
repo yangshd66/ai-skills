@@ -187,6 +187,7 @@ test('移动端首页、排行、含表格的教程和安装指南不产生页�
   })
   for (const [hash, name] of [
     ['#/', /全部技能/],
+    ['#/new', /本期上新/],
     ['#/ranking', /人气排行/],
     ['#/skill/archify', /架构图与流程图/],
     ['#/skill/vercel-react-best-practices', /React 性能优化/],
@@ -198,4 +199,51 @@ test('移动端首页、排行、含表格的教程和安装指南不产生页�
     await page.evaluate(() => document.fonts.ready)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 375, hash)
   }
+})
+
+test('本期上新按技能目录更新日排序，来源清单和分类筛选对应同一批技能', async (t) => {
+  const page = await openSite(t)
+  const edition = JSON.parse(await readFile(new URL('../src/latest.json', import.meta.url), 'utf8'))
+  const source = 'docs/' + edition.published + '.md'
+  const evidence = await readFile(new URL('../' + source, import.meta.url), 'utf8')
+  await link(page, '本期上新').click()
+  await page.getByRole('heading', { level: 1, name: /本期上新/ }).waitFor()
+  assert.deepEqual((await ids(page)).sort(), edition.ids.toSorted())
+  const dates = await page.locator('.card time').allTextContents()
+  assert.equal(dates.length, edition.ids.length)
+  assert.deepEqual(dates, dates.toSorted().reverse())
+  assert.ok((await link(page, '选品依据与提交记录').getAttribute('href')).endsWith(source))
+  const entries = await Promise.all(
+    edition.ids.map(async (id) =>
+      JSON.parse(await readFile(new URL('../catalog/' + id + '.json', import.meta.url), 'utf8')),
+    ),
+  )
+  for (const item of entries) {
+    assert.ok(evidence.includes('#/skill/' + item.id + ')'), item.id)
+    assert.ok(
+      evidence.includes(
+        'https://github.com/' + item.repo + '/tree/' + item.ref + '/' + item.path + ')',
+      ),
+      item.id,
+    )
+    assert.ok(
+      evidence.includes('[' + item.updated + '](https://github.com/' + item.repo + '/commit/'),
+      item.id,
+    )
+  }
+  const item = entries[0]
+  await button(page, item.category).click()
+  await button(page, item.subcategory).click()
+  const expected = entries
+    .filter((s) => s.category === item.category && s.subcategory === item.subcategory)
+    .map((s) => s.id)
+    .sort()
+  assert.deepEqual((await ids(page)).sort(), expected)
+  await skillLink(page, item.id).click()
+  await link(page, '返回本期上新').click()
+  await page.getByRole('heading', { level: 1, name: /本期上新/ }).waitFor()
+  assert.deepEqual((await ids(page)).sort(), expected)
+  await link(page, '技能库').click()
+  await page.getByRole('heading', { level: 1, name: /全部技能/ }).waitFor()
+  assert.equal((await ids(page)).length, Object.keys(downloads).length)
 })

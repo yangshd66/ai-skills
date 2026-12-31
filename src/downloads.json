@@ -9,6 +9,26 @@
     "files": 815,
     "sha256": "fa323e722a7a30e7fc8030b63513cb2f2ab8390b4d99438f7c92c2216da7fe28"
   },
+  "baoyu-infographic": {
+    "size": 52470,
+    "files": 52,
+    "sha256": "c3ff94528f78f0ebb5d46c2481b5ecab1d87ccbfd327cce867371910d695f501"
+  },
+  "baoyu-xhs-images": {
+    "size": 59175,
+    "files": 34,
+    "sha256": "6d99ab851175fa86a6312e292c9ff1be73a872caf823fd4f9821ff5ab9163803"
+  },
+  "blender-camera-framing": {
+    "size": 15730,
+    "files": 6,
+    "sha256": "3379c7fa1d14a9b5cd45d45e1ce8f59cf5f07ece82848a0248dc7cc99fed96cf"
+  },
+  "blender-core": {
+    "size": 31250,
+    "files": 11,
+    "sha256": "8c978a4416701dd4aec8a71e65323e7ce6a9ec14333c8c4973b341e3dbc8eaee"
+  },
   "brainstorming": {
     "size": 34385,
     "files": 10,
@@ -24,6 +44,11 @@
     "files": 3,
     "sha256": "2850248d2b3eee300340dff42579cd25e2cb7da6a2eacac6b5db1eb10247a8ec"
   },
+  "content-strategy": {
+    "size": 20138,
+    "files": 6,
+    "sha256": "0bb10ea32a8630a94ef5d32eaaa68db47f7d30f663f9be8d6d522d46a895869d"
+  },
   "copy-editing": {
     "size": 22850,
     "files": 8,
@@ -34,10 +59,30 @@
     "files": 8,
     "sha256": "4d4b31261026d245586f7c7452c165b0fee115b2b4c4a612034a69284792b88a"
   },
+  "docx": {
+    "size": 191548,
+    "files": 63,
+    "sha256": "b1525f221e0ef2af95f23178a413ca313cc3c1eca582618f3aef58e1d32ada0d"
+  },
+  "domain-modeling": {
+    "size": 6305,
+    "files": 6,
+    "sha256": "d3f101240945004e813b8df167c73ed45d79bb4ccf41f7c50bc5c39e5585b229"
+  },
+  "find-skills": {
+    "size": 4049,
+    "files": 3,
+    "sha256": "d8da4e9fab25ef049b1b55e8826cd12562087d8565bab88d6cb96535c1248975"
+  },
   "frontend-design": {
     "size": 8711,
     "files": 3,
     "sha256": "73a3e56094bf10b598c8364d12e466bc6ca68cfc71a47cb070fcdd37f57739a1"
+  },
+  "handoff": {
+    "size": 2104,
+    "files": 4,
+    "sha256": "b950b3b236c9759a488885f3019eda8b78c09c73b203cabba02941565f38b701"
   },
   "json-canvas": {
     "size": 6103,
@@ -59,10 +104,30 @@
     "files": 6,
     "sha256": "635a4172f4965f19e0f69ce85af7d238fbe9609046473e1de03debed79ce595a"
   },
+  "pdf": {
+    "size": 41159,
+    "files": 14,
+    "sha256": "e8717880d3c3cc3de5b6ee6eca502cde2cb01b789aec7c744ed0652458ca7f57"
+  },
   "pptx": {
     "size": 205327,
     "files": 60,
     "sha256": "d1d91d47f5687f837301ff6b3e67efe2acf6a103a5b24ddb5688424ef188f3ef"
+  },
+  "rederive": {
+    "size": 14078,
+    "files": 5,
+    "sha256": "d99a48751c3960fc3e0c9ec23a8936230fb0beea0bfc4febeabe8a9e3afa0601"
+  },
+  "scene-blocking": {
+    "size": 28365,
+    "files": 8,
+    "sha256": "26369fee646496d7e5905d64b46430ade04ab3840d8ef4a285378def48fe85b8"
+  },
+  "seo-audit": {
+    "size": 39920,
+    "files": 13,
+    "sha256": "d989491e4e51b191903ab88884574e001597244fe07281955ca2fc5b9970275d"
   },
   "short-drama-assets": {
     "size": 19960,
@@ -89,10 +154,25 @@
     "files": 11,
     "sha256": "eaf7c37948c8e9e23bd24716060dae7e96a2606372cc99351676bd9b15c5b34f"
   },
+  "short-drama-video-prompts": {
+    "size": 65704,
+    "files": 19,
+    "sha256": "67eb823bde33fffc2249ead8fadaf3487be1802c32fca21c8450307e0c35fafa"
+  },
   "skill-creator": {
     "size": 74855,
     "files": 19,
     "sha256": "c00ea5c219ebf96965c574e917aeeb15a443781bb9e89a1cf89613a555ec8c7e"
+  },
+  "stack-diagram": {
+    "size": 118793,
+    "files": 21,
+    "sha256": "e0499da2fc56315ee2c67b0d99c75b2c7571eab62be054aec95d1a5fed40a741"
+  },
+  "story-cover": {
+    "size": 13070,
+    "files": 5,
+    "sha256": "48c17d3ea10197aac853cca93e8a548421d696f672669fcc8cc194464df9fd50"
   },
   "story-deslop": {
     "size": 83620,
@@ -124,20 +204,40 @@
     "files": 4,
     "sha256": "9046c566c4da4e1f555b4a6113c84ed55d3fc655375de4c40a222bda5569d639"
   },
+  "ui-ux-pro-max": {
+    "size": 738989,
+    "files": 95,
+    "sha256": "cf12e9ce8a80010004e58f1163e3e48109a4e66760d9aa5623047711b79378e3"
+  },
+  "using-git-worktrees": {
+    "size": 4867,
+    "files": 3,
+    "sha256": "25ac44583f1f3096b8d0ad5649fa6ae59a2591752d7dddf248341a7783bf18d9"
+  },
+  "vercel-composition-patterns": {
+    "size": 25386,
+    "files": 19,
+    "sha256": "79b596b66810375b52a97e982d5c8468e50d6d0c11296ef3d552148ed4aa7a19"
+  },
   "vercel-react-best-practices": {
-    "size": 105979,
+    "size": 106006,
     "files": 81,
-    "sha256": "3d6cd9c79a10758659265eb6430ea6ad50d289aa2ee14168f03ad4bcbdef0f74"
+    "sha256": "a6c73ddacd266aff8d86c4c85bd48d4bbb7063493128e54ccbe6a3695e6606b0"
   },
   "web-design-guidelines": {
-    "size": 11420,
+    "size": 11447,
     "files": 7,
-    "sha256": "bdc1e07a9bc39890e3ac6adfbe41a804133337d1f69f54da1e3c9febfaa6f6dd"
+    "sha256": "87efa5fe2e386dacbd98b112d9c3866f49c1d2d6165fbc8af78ba2e8ba4d9e01"
   },
   "webapp-testing": {
     "size": 10135,
     "files": 7,
     "sha256": "c8ddaf56b4554608c0f3f1720cc46bbc12008a239304ab72a6b01727c738e873"
+  },
+  "worldbuilding": {
+    "size": 12436,
+    "files": 5,
+    "sha256": "f6b37d151eb29a7adf786076cf5dc1aae27b4076f8fe4f8f73fa7ea3835e780f"
   },
   "writing-plans": {
     "size": 5754,

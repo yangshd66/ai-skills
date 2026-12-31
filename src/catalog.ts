@@ -1,4 +1,21 @@
 import {
+  Box,
+  Boxes,
+  Camera,
+  Projector,
+  Globe2,
+  Map,
+  Compass,
+  ScanSearch,
+  TextSearch,
+  LayoutPanelTop,
+  FileText,
+  ScanLine,
+  FileType2,
+  Network,
+  SearchCode,
+  Share2,
+  GitBranch,
   MonitorPlay,
   PanelsTopLeft,
   PencilRuler,
@@ -39,6 +56,7 @@ import {
 import type { Component } from 'vue'
 import downloads from './downloads.json'
 import popularity from './popularity.json'
+import stages from './stages.json'
 
 export const repository = 'https://github.com/yangshd66/ai-skills'
 export const submitUrl = repository + '/issues/new?template=skill.yml'
@@ -46,25 +64,25 @@ export const categories = {
   写小说: {
     icon: BookOpenText,
     color: '#337362',
-    stages: ['大纲规划', '人物设定', '章节写作', '润色校对'],
+    stages: stages.写小说,
   },
   拍漫剧: {
     icon: Clapperboard,
     color: '#9c5c35',
-    stages: ['剧本改编', '角色与场景', '分镜设计', '画面生成', '后期制作'],
+    stages: stages.拍漫剧,
   },
   代码研发: {
     icon: CodeXml,
     color: '#315eae',
-    stages: ['需求与规划', '前端开发', '工具集成', '技能开发', '测试调试'],
+    stages: stages.代码研发,
   },
   画图设计: {
     icon: PenTool,
     color: '#7055a4',
-    stages: ['网页设计', '海报插画', '架构制图', '知识画布'],
+    stages: stages.画图设计,
   },
-  办公效率: { icon: BriefcaseBusiness, color: '#277482', stages: ['演示文稿', '表格分析', '笔记管理'] },
-  文案营销: { icon: Megaphone, color: '#a05252', stages: ['文案创作', '文案润色', '效果分析'] },
+  办公效率: { icon: BriefcaseBusiness, color: '#277482', stages: stages.办公效率 },
+  文案营销: { icon: Megaphone, color: '#a05252', stages: stages.文案营销 },
 }
 export type Category = keyof typeof categories
 export const categoryNames = Object.keys(categories) as Category[]
@@ -97,6 +115,26 @@ export interface Snapshot {
 }
 const icons: Record<string, Component> = {
   archify: Workflow,
+  'baoyu-infographic': LayoutPanelTop,
+  'baoyu-xhs-images': Images,
+  'blender-camera-framing': Camera,
+  'blender-core': Box,
+  'content-strategy': Compass,
+  docx: FileText,
+  'domain-modeling': Map,
+  'find-skills': ScanSearch,
+  handoff: Share2,
+  pdf: FileType2,
+  rederive: SearchCode,
+  'scene-blocking': ScanLine,
+  'seo-audit': TextSearch,
+  'short-drama-video-prompts': Projector,
+  'stack-diagram': Network,
+  'story-cover': BookMarked,
+  'ui-ux-pro-max': PenTool,
+  'using-git-worktrees': GitBranch,
+  'vercel-composition-patterns': Boxes,
+  worldbuilding: Globe2,
   'story-long-write': BookOpenText,
   'story-short-write': NotebookPen,
   'character-sim-skill': MessagesSquare,
@@ -142,12 +180,22 @@ const picks = [
   'story-long-write',
   'short-drama-storyboard',
   'archify',
-  'skill-creator',
+  'find-skills',
+  'ui-ux-pro-max',
+  'worldbuilding',
+  'short-drama-video-prompts',
+  'pdf',
+  'handoff',
+  'baoyu-xhs-images',
   'xlsx',
+  'skill-creator',
   'brainstorming',
   'copywriting',
   'story-review',
   'short-drama-novel-analyze',
+  'stack-diagram',
+  'docx',
+  'rederive',
   'canvas-design',
   'pptx',
   'vercel-react-best-practices',

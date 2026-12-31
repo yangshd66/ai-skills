@@ -13,11 +13,25 @@ const GuideText = defineAsyncComponent(() => import('./GuideText.vue'))
 const props = defineProps<{ skill: Skill; saved: boolean; back: string }>()
 defineEmits<{ copy: [text: string]; toggle: []; like: [id: string] }>()
 const link = () => location.href
-const related = computed(() =>
-  skills
-    .filter((other) => other.id !== props.skill.id && other.category === props.skill.category)
-    .slice(0, 4),
-)
+const companion: Record<string, string> = {
+  'blender-camera-framing': 'blender-core',
+  'blender-core': 'blender-camera-framing',
+  'scene-blocking': 'short-drama-video-prompts',
+  worldbuilding: 'story-cover',
+  'story-cover': 'worldbuilding',
+  'baoyu-xhs-images': 'baoyu-infographic',
+  'baoyu-infographic': 'baoyu-xhs-images',
+}
+const related = computed(() => {
+  const s = props.skill
+  const partner = companion[s.id]
+  const relevance = (other: Skill) =>
+    other.id === partner ? 3 : other.subcategory === s.subcategory ? 2 : 1
+  return skills
+    .filter((other) => other.id !== s.id && (other.category === s.category || other.id === partner))
+    .sort((a, b) => relevance(b) - relevance(a))
+    .slice(0, 4)
+})
 const video: Record<string, string> = {
   archify: '7717668068687613203',
   'frontend-design': '7685933146033982747',
@@ -35,7 +49,13 @@ const video: Record<string, string> = {
   <div class="reading">
     <a class="back" :href="back"
       ><ArrowLeft :size="17" />返回{{
-        back === '#/favorites' ? '我的收藏' : back === '#/ranking' ? '人气排行' : '技能库'
+        back === '#/new'
+          ? '本期上新'
+          : back === '#/favorites'
+            ? '我的收藏'
+            : back === '#/ranking'
+              ? '人气排行'
+              : '技能库'
       }}</a
     >
     <div class="detail-layout">
@@ -53,7 +73,9 @@ const video: Record<string, string> = {
               >
             </h1>
             <div class="subhead">
-              {{ skill.title }}<span>·</span>{{ skill.category }} / {{ skill.subcategory
+              <template v-if="skill.title !== skill.displayName"
+                >{{ skill.title }}<span>·</span></template
+              >{{ skill.category }} / {{ skill.subcategory
               }}<span class="metric"
                 ><Eye />{{ state === 'ready' ? compact(stats[skill.id].views) : '–' }}</span
               >

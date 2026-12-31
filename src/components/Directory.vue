@@ -21,16 +21,24 @@ import {
   skills,
   compact,
   submitUrl,
+  repository,
   type Category,
   type Skill,
 } from '../catalog'
 import { state, stats, recommendations, preview, refresh } from '../feedback'
+import edition from '../latest.json'
 import GitMark from './GitMark.vue'
 import Vote from './Vote.vue'
 import SaveButton from './SaveButton.vue'
 import SkillIcon from './SkillIcon.vue'
 import Spotlight from './Spotlight.vue'
-const props = defineProps<{ saved: string[]; favorites: boolean; ranking: boolean; query: string }>()
+const props = defineProps<{
+  saved: string[]
+  favorites: boolean
+  ranking: boolean
+  latest: boolean
+  query: string
+}>()
 const emit = defineEmits<{
   toggle: [id: string]
   clear: []
@@ -42,10 +50,13 @@ const stage = ref('')
 const sort = ref('综合推荐')
 const list = ref(false)
 const rules = ref<HTMLDialogElement>()
-const tags = ['大纲', '分镜', 'React', '架构图', 'PPT', '调试', 'Obsidian']
+const tags = ['大纲', '分镜', 'React', '架构图', 'PPT', 'PDF', 'Blender', '小红书', 'Obsidian']
 const terms = computed(() => props.query.toLowerCase().trim().split(/\s+/).filter(Boolean))
+const collection = computed(() =>
+  props.latest ? skills.filter((s) => edition.ids.includes(s.id)) : skills,
+)
 const base = computed(() =>
-  skills.filter(
+  collection.value.filter(
     (s) =>
       (!props.favorites || props.saved.includes(s.id)) &&
       terms.value.every((word) => s.search.includes(word)),
@@ -55,7 +66,7 @@ const count = (name: Category) => base.value.filter((s) => s.category === name).
 const stages = computed(() =>
   category.value
     ? categories[category.value].stages.filter((sub) =>
-        skills.some((s) => s.category === category.value && s.subcategory === sub),
+        collection.value.some((s) => s.category === category.value && s.subcategory === sub),
       )
     : [],
 )
@@ -81,10 +92,10 @@ const results = computed(() => {
   return rows
 })
 watch(
-  () => props.ranking,
-  (v) => {
-    sort.value = v ? '点赞最多' : '综合推荐'
-    list.value = v
+  [() => props.ranking, () => props.latest],
+  ([ranking, latest]) => {
+    sort.value = ranking ? '点赞最多' : latest ? '最近更新' : '综合推荐'
+    list.value = ranking
   },
   { immediate: true },
 )
@@ -117,11 +128,13 @@ defineExpose({ reset })
 const heading = computed(() =>
   props.favorites
     ? '我的收藏'
-    : props.ranking
-      ? '人气排行'
-      : terms.value.length
-        ? '搜索结果'
-        : category.value || '全部技能',
+    : props.latest
+      ? '本期上新'
+      : props.ranking
+        ? '人气排行'
+        : terms.value.length
+          ? '搜索结果'
+          : category.value || '全部技能',
 )
 </script>
 
@@ -156,7 +169,7 @@ const heading = computed(() =>
     </aside>
     <div class="workspace">
       <Spotlight
-        v-if="!favorites && !ranking && !terms.length && !category"
+        v-if="!favorites && !ranking && !latest && !terms.length && !category"
         @rules="rules?.showModal()"
       />
       <div class="section-head directory-heading">
@@ -185,6 +198,17 @@ const heading = computed(() =>
           </div>
         </div>
       </div>
+      <p class="hint" v-if="latest">
+        {{ edition.from }} 至 {{ edition.published }} · 共选入
+        {{ edition.ids.length }} 个技能，卡片日期为上游目录最近更新日。
+        <a
+          class="text-link"
+          :href="repository + '/blob/main/docs/' + edition.published + '.md'"
+          target="_blank"
+          rel="noopener"
+          >选品依据与提交记录</a
+        >
+      </p>
       <p class="hint" v-if="favorites">收藏保存在当前浏览器中。</p>
       <div v-if="ranking" class="rank-info">
         <div><ChartNoAxesColumn :size="17" />{{ rankNote }}</div>
@@ -236,7 +260,7 @@ const heading = computed(() =>
           <p class="summary">{{ s.summary }}</p>
           <div class="traits">
             <span>{{ s.category }}</span><span>{{ s.subcategory }}</span>
-            <time v-if="sort === '最近更新'">{{ s.updated }}</time>
+            <time v-if="latest || sort === '最近更新'">{{ s.updated }}</time>
           </div>
           <div class="card-bottom">
             <span

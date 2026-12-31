@@ -1,10 +1,18 @@
 # AI Skills
 
-AI Skills 是一个面向中文用户的开源技能下载站。按你想完成的任务挑选技能，阅读使用示例，检查源文件，再下载独立的 ZIP。目前收录了 9 个上游仓库的 30 个技能，覆盖 6 个使用场景和 24 个细分任务。
+AI Skills 是一个面向中文用户的开源技能下载站。按你想完成的任务挑选技能，阅读使用示例，检查源文件，再下载独立的 ZIP。目前收录了 16 个上游仓库的 50 个技能，覆盖 6 个使用场景和 34 个细分任务。
 
-**[浏览技能库](https://yangshd66.github.io/ai-skills/)** · [人气排行](https://yangshd66.github.io/ai-skills/#/ranking) · [安装指南](https://yangshd66.github.io/ai-skills/#/guide) · [推荐技能](https://github.com/yangshd66/ai-skills/issues/new?template=skill.yml) · [参与维护](CONTRIBUTING.md)
+**[浏览技能库](https://yangshd66.github.io/ai-skills/)** · [本期上新](https://yangshd66.github.io/ai-skills/#/new) · [人气排行](https://yangshd66.github.io/ai-skills/#/ranking) · [安装指南](https://yangshd66.github.io/ai-skills/#/guide) · [推荐技能](https://github.com/yangshd66/ai-skills/issues/new?template=skill.yml) · [参与维护](CONTRIBUTING.md)
 
 [![AI Skills 首页，按使用场景选择技能并直接下载](.github/preview.webp)](https://yangshd66.github.io/ai-skills/)
+
+## 本期上新
+
+2026 年 12 月 31 日新增 20 个技能，来自 14 个最近三个月有技能更新的仓库。可按功能查看[本期目录](https://yangshd66.github.io/ai-skills/#/new)，也可查看[收录理由、安装量和目录提交记录](docs/2026-12-31.md)。
+
+- [Find Skills](https://yangshd66.github.io/ai-skills/#/skill/find-skills) 帮你从任务出发找到可安装的技能，先检查来源和运行要求。
+- [UI UX Pro Max](https://yangshd66.github.io/ai-skills/#/skill/ui-ux-pro-max) 从产品目标选定视觉规则和布局，支持导出 CSS 变量。
+- [人物站位与视线预演](https://yangshd66.github.io/ai-skills/#/skill/scene-blocking) 用同一个漫剧场景检查遮挡、物体位置和人物视线。
 
 ## 从一个具体任务开始
 

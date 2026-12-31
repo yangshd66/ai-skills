@@ -12,6 +12,8 @@ const manifest = 'src/downloads.json'
 const index = {}
 const sources = new Map()
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'))
+const stages = readJson('src/stages.json')
+const latest = readJson('src/latest.json')
 const safe = (path) =>
   path
     .split('/')
@@ -33,7 +35,10 @@ function validate(s, file) {
   assert(/^## +\S/m.test(guide), s.id + ' 缺少 Markdown 实操教程')
   assert(safe(s.path) && safe(s.licensePath))
   assert(['MIT', 'Apache-2.0'].includes(s.license), '请先核对许可并配置打包规则')
-  assert(['写小说', '拍漫剧', '代码研发', '画图设计', '办公效率', '文案营销'].includes(s.category))
+  assert(
+    Object.hasOwn(stages, s.category) && stages[s.category].includes(s.subcategory),
+    s.id + ' 细分任务未配置',
+  )
   assert([s.displayName, s.subcategory, s.title, s.intro, s.summary, s.example].every(content))
   assert(new Date(s.updated).toISOString().slice(0, 10) === s.updated)
   for (const items of [s.requirements, s.maintenance, s.tags])
@@ -62,14 +67,21 @@ function upstream(s) {
       renameSync(cache + '.tmp', cache)
     }
     const bytes = readFileSync(cache)
+    // Select only reviewed directories and their supporting licenses before inflating.
+    const selected = records.filter((item) => item.repo === s.repo && item.ref === s.ref)
+    const support = new Set(selected.map((item) => item.licensePath))
+    if (s.repo === 'anthropics/skills') support.add('THIRD_PARTY_NOTICES.md')
     let total = 0
     const files = unzipSync(bytes, {
       filter: (file) => {
         if (file.name.endsWith('/')) return false
+        const path = file.name.slice(prefix.length)
+        if (!support.has(path) && !selected.some((item) => path.startsWith(item.path + '/')))
+          return false
         total += file.originalSize
         assert(
           total < 300_000_000 && file.name.startsWith(prefix) && safe(file.name),
-          '压缩包路径或大小异常',
+          s.repo + ' 压缩包路径或大小异常 ' + file.name,
         )
         return true
       },
@@ -101,7 +113,7 @@ function archive(s) {
       add('upstream/' + file, readFileSync('licenses/vercel-labs/' + file))
     }
   }
-  if (['canvas-design', 'xlsx', 'pptx'].includes(s.id))
+  if (['canvas-design', 'xlsx', 'pptx', 'docx', 'pdf'].includes(s.id))
     add('upstream/THIRD_PARTY_NOTICES.md', files['THIRD_PARTY_NOTICES.md'])
   if (['copy-editing', 'copywriting'].includes(s.id))
     add('upstream/Profound-LICENSE', readFileSync('licenses/Profound-LICENSE'))
@@ -140,12 +152,24 @@ function inspect(s, bytes) {
   }
 }
 
-const archives = new Map()
-for (const file of readdirSync('catalog')
+const records = readdirSync('catalog')
   .filter((f) => f.endsWith('.json'))
-  .sort()) {
-  const s = readJson('catalog/' + file)
-  validate(s, file)
+  .sort()
+  .map((file) => {
+    const s = readJson('catalog/' + file)
+    validate(s, file)
+    return s
+  })
+assert(latest.ids.length && new Set(latest.ids).size === latest.ids.length, '上新清单为空或重复')
+for (const id of latest.ids) {
+  const item = records.find((s) => s.id === id)
+  assert(
+    item && item.updated >= latest.from && item.updated <= latest.published,
+    id + ' 上新记录与目录不一致',
+  )
+}
+const archives = new Map()
+for (const s of records) {
   const path = dir + '/' + s.id + '.zip'
   const bytes = pack ? archive(s) : readFileSync(path)
   index[s.id] = inspect(s, bytes)

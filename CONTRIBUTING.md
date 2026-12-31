@@ -15,9 +15,13 @@
 | `id`、`title` | 用上游 `SKILL.md` 的 `name` 作为唯一 ID 和 JSON 文件名（不含扩展名）。ID 最长 64 个字符，由小写字母和数字组成，可用单个连字符分隔。标题用易读的技能名称。 |
 | `repo`、`ref`、`path`、`updated` | 填 `作者/仓库`、完整 40 位小写提交 SHA、相对仓库根目录的技能目录，以及该版本下技能目录最后一次变更日期（YYYY-MM-DD）。 |
 | `license`、`licensePath` | 许可标识和该提交中相对仓库根目录的许可文件路径。 |
-| `displayName`、`category`、`subcategory`、`tags` | 中文名称要点明任务。从写小说、拍漫剧、代码研发、画图设计、办公效率、文案营销中选一类，再从 [categories](src/catalog.ts) 的 stages 中选一个已有细分任务，补充检索标签。 |
+| `displayName`、`category`、`subcategory`、`tags` | 中文名称要点明任务。从写小说、拍漫剧、代码研发、画图设计、办公效率、文案营销中选一类，再从[细分任务表](src/stages.json)中选一个已有细分任务，补充检索标签。 |
 | `summary`、`intro`、`example` | 一句话说清用途，展开说明适用场景、输入和产出，再提供一条能直接试用的提示词。 |
 | `steps`、`requirements`、`maintenance` | 用若干组 `title` 和 `body` 解释关键步骤为何这样设计、有什么取舍。另列运行条件、风险和下次更新时可复查的具体案例。 |
+
+## 本期上新
+
+本期目录由 [latest.json](src/latest.json) 维护。将收录日期写到 `published`，本次检索的起始日期写到 `from`，将已审核的技能 ID 列入 `ids`。按技能目录在固定版本中的最后一次提交核实更新时间。用 `docs/<published>.md` 保留选品依据与上游提交链接，参考[本期选录](docs/2026-12-31.md)。更新超出时间窗口或撤下时，同步调整清单，过往选录保留历史记录。
 
 ## 更新或撤下
 

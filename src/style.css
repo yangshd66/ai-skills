@@ -187,6 +187,7 @@ nav a[aria-current]:after {
   border-radius: 4px 4px 0 0;
 }
 .search {
+  min-width: 0;
   width: clamp(235px, 24vw, 380px);
   height: 39px;
   gap: 10px;
@@ -559,7 +560,7 @@ kbd {
   font-size: 14px;
   margin-bottom: 18px;
 }
-.hint button.text-link {
+.hint .text-link {
   display: inline-flex;
 }
 .card {
@@ -1385,6 +1386,15 @@ code {
     display: none;
   }
 }
+@media (min-width: 791px) and (max-width: 1130px) {
+  .search {
+    margin-left: auto;
+    max-width: 22vw;
+  }
+  nav {
+    margin-right: 12px;
+  }
+}
 @media (max-width: 940px) {
   .wrap {
     width: 94%;
@@ -1823,6 +1833,11 @@ code {
   }
   .rules article {
     padding: 20px;
+  }
+}
+@media (max-width: 390px) {
+  nav a {
+    font-size: 13px;
   }
 }
 @media (max-width: 360px) {
