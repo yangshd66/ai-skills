@@ -287,6 +287,27 @@ export const skills = Object.values(entries)
   })
   .sort((a, b) => a.rank - b.rank)
 export type Skill = (typeof skills)[number]
+// HOT uses individual installs. Multiple skills can share one repository's Star count.
+export const hot = new Set(
+  categoryNames.flatMap((category) =>
+    skills
+      .filter((s) => s.category === category && (s.metrics.installs ?? 0) >= 10000)
+      .sort((a, b) => b.metrics.installs! - a.metrics.installs!)
+      .slice(0, 2)
+      .map((s) => s.id),
+  ),
+)
+export function starTier(stars: number) {
+  return stars >= 100000 ? 'gold' : stars >= 10000 ? 'jade' : 'slate'
+}
+export function starTitle({ repo, metrics }: Skill) {
+  return (
+    repo +
+    ' · GitHub 仓库 Star ' +
+    (metrics.stars?.toLocaleString('zh-CN') ?? '暂无数据') +
+    (metrics.starsDate ? ' · ' + metrics.starsDate : '')
+  )
+}
 export const featured = covers.flatMap((c) => {
   const item = skills.find((s) => s.id === c.id)
   return item ? [{ ...c, item }] : []

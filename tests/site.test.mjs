@@ -314,3 +314,72 @@ test('多目录套装默认预览总控，并可查看十个独立引擎及许�
   await button(modal, 'LICENSE').click()
   assert.match(await preview.innerText(), /MIT License/)
 })
+
+test('卡片同时显示仓库 Star 和技能安装量，分色、HOT 与并列名次依据各自的数据', async (t) => {
+  const page = await openSite(t)
+  const cards = await page.locator('.card').evaluateAll((nodes) =>
+    nodes.map((card) => ({
+      id: card.querySelector('h2 a').hash.split('/').pop(),
+      tier: card.querySelector('a.stars').classList[1],
+      url: card.querySelector('a.stars').href,
+      title: card.querySelector('a.stars').title,
+      category: card.querySelector('.traits span').textContent,
+      hot: !!card.querySelector('.hot'),
+      installs: card.querySelector('.metric').textContent,
+    })),
+  )
+  const expected = new Set()
+  for (const group of Map.groupBy(cards, (c) => c.category).values()) {
+    const top = group
+      .filter((c) => popularity[c.id].installs >= 10000)
+      .sort((a, b) => popularity[b.id].installs - popularity[a.id].installs)
+      .slice(0, 2)
+    top.forEach((c) => expected.add(c.id))
+  }
+  for (const card of cards) {
+    const { stars, starsDate } = popularity[card.id]
+    assert.equal(card.tier, stars >= 100000 ? 'gold' : stars >= 10000 ? 'jade' : 'slate')
+    assert.ok(card.title.includes(stars.toLocaleString('zh-CN')) && card.title.includes(starsDate))
+    assert.ok(card.url.startsWith('https://github.com/'))
+    assert.equal(card.hot, expected.has(card.id))
+    assert.match(card.installs, /安装/)
+  }
+  await page.getByRole('combobox', { name: '排序方式' }).selectOption('Star 最多')
+  const sorted = (await ids(page)).map((id) => popularity[id].stars)
+  assert.deepEqual(
+    sorted,
+    sorted.toSorted((a, b) => b - a),
+  )
+  await link(page, '人气排行').click()
+  await button(page, 'Star 最多').click()
+  assert.deepEqual(
+    (await ids(page)).map((id) => popularity[id].stars),
+    sorted,
+  )
+  const order = [...new Set(sorted)]
+  const ranks = (await page.locator('.position').allTextContents()).map(Number)
+  assert.deepEqual(
+    ranks,
+    sorted.map((n) => order.indexOf(n) + 1),
+  )
+  assert.equal(await page.locator('.rows .stars').count(), cards.length)
+})
+
+test('分类和搜索均可进入流程，流程中搜索能返回技能库并保留关键词', async (t) => {
+  const page = await openSite(t)
+  await button(page, '写小说').click()
+  await page.locator('a.flow-shortcut[href="#/flows/novel"]').click()
+  await page.locator('.flows h1').waitFor()
+  const box = page.getByRole('textbox')
+  await box.fill('机械专业')
+  const matched = page.locator('a.flow-shortcut[href="#/flows/mechanical"]')
+  await matched.waitFor()
+  assert.equal(await box.inputValue(), '机械专业')
+  await matched.click()
+  await page.getByRole('heading', { name: /机械专业课程设计/ }).waitFor()
+  await page.locator('.stage-links a').first().click()
+  await page.locator('.reading').waitFor()
+  await box.fill('Archify')
+  await skillLink(page, 'archify').waitFor()
+  assert.equal(await box.inputValue(), 'Archify')
+})

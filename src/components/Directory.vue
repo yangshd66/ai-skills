@@ -3,9 +3,11 @@ import { computed, ref, watch } from 'vue'
 import {
   Bookmark,
   ChartNoAxesColumn,
+  ArrowRight,
   ChevronDown,
   CircleHelp,
   Download,
+  Flame,
   Eye,
   FolderPlus,
   LayoutGrid,
@@ -20,6 +22,9 @@ import {
   categoryNames,
   skills,
   compact,
+  hot,
+  starTier,
+  starTitle,
   submitUrl,
   selection,
   promotedIds,
@@ -30,6 +35,7 @@ import {
 } from '../catalog'
 import { state, stats, recommendations, preview, refresh } from '../feedback'
 import edition from '../latest.json'
+import { flows } from '../flows'
 import GitMark from './GitMark.vue'
 import Vote from './Vote.vue'
 import SaveButton from './SaveButton.vue'
@@ -56,6 +62,16 @@ const list = ref(false)
 const rules = ref<HTMLDialogElement>()
 const tags = ['大纲', '分镜', 'React', '架构图', 'PPT', 'PDF', 'Blender', '小红书', 'Obsidian']
 const terms = computed(() => props.query.toLowerCase().trim().split(/\s+/).filter(Boolean))
+const suggested = computed(() => {
+  if (props.favorites || props.ranking || props.promoted || props.latest) return []
+  if (terms.value.length)
+    return flows.filter(
+      (f) =>
+        (!category.value || category.value === f.category) &&
+        terms.value.every((word) => f.search.includes(word)),
+    )
+  return flows.filter((f) => f.category === category.value && !stage.value)
+})
 const collection = computed(() =>
   props.promoted
     ? skills
@@ -96,6 +112,12 @@ const results = computed(() => {
     rows.sort((a, b) => stats[b.id].views - stats[a.id].views || stats[b.id].likes - stats[a.id].likes)
   if (option === '安装最多')
     rows.sort((a, b) => (b.metrics.installs ?? -1) - (a.metrics.installs ?? -1))
+  if (option === 'Star 最多')
+    rows.sort(
+      (a, b) =>
+        (b.metrics.stars ?? -1) - (a.metrics.stars ?? -1) ||
+        (b.metrics.installs ?? -1) - (a.metrics.installs ?? -1),
+    )
   if (option === '综合推荐' && category.value)
     rows.sort(
       (a, b) => Number(recommendations.value.has(b.id)) - Number(recommendations.value.has(a.id)),
@@ -120,16 +142,31 @@ function byTag(tag: string) {
   emit('search', tag)
 }
 function rankValue(s: Skill) {
+  if (sort.value === 'Star 最多') return s.metrics.stars || 0
   if (sort.value === '安装最多') return s.metrics.installs || 0
   if (state.value !== 'ready') return 0
   return sort.value === '点赞最多' ? stats[s.id].likes : stats[s.id].views
 }
+const starRanks = computed(() => {
+  const ranks = new Map<number, number>()
+  for (const s of results.value) {
+    const stars = s.metrics.stars
+    if (stars && !ranks.has(stars)) ranks.set(stars, ranks.size + 1)
+  }
+  return ranks
+})
+function position(s: Skill, index: number) {
+  const value = rankValue(s)
+  if (!value) return '—'
+  return String(sort.value === 'Star 最多' ? starRanks.value.get(value) : index + 1).padStart(2, '0')
+}
 const rankNote = computed(() => {
+  if (sort.value === 'Star 最多') return '按 GitHub 仓库 Star 排序，星数相同并列，组内按安装量排列'
   if (state.value === 'ready' && results.value.length && !rankValue(results.value[0])) {
     if (sort.value === '点赞最多') return '还没有点赞，点击技能旁的赞即可参与排名'
     if (sort.value === '浏览最多') return '还没有浏览记录，打开技能详情可参与统计'
   }
-  return '按站内点赞、浏览或 skills.sh 安装量查看排名'
+  return '可按站内人气、安装量或仓库 Star 查看排名'
 })
 function reset() {
   pick('')
@@ -195,7 +232,8 @@ const heading = computed(() =>
       />
       <div class="section-head directory-heading">
         <h1>
-          {{ heading }}<span class="total">{{ results.length }}</span>
+          {{ !results.length && suggested.length ? '相关流程' : heading
+          }}<span class="total">{{ results.length || suggested.length }}</span>
         </h1>
         <div class="tools">
           <label v-if="!ranking" class="order"
@@ -205,6 +243,7 @@ const heading = computed(() =>
               <option>点赞最多</option>
               <option>浏览最多</option>
               <option>安装最多</option>
+              <option>Star 最多</option>
               <option>最近更新</option>
               <option>名称排序</option>
             </select>
@@ -254,7 +293,7 @@ const heading = computed(() =>
       <div v-if="ranking" class="rank-info">
         <div><ChartNoAxesColumn :size="17" />{{ rankNote }}</div>
         <button
-          v-for="label in ['点赞最多', '浏览最多', '安装最多']"
+          v-for="label in ['点赞最多', '浏览最多', '安装最多', 'Star 最多']"
           :key="label"
           :aria-pressed="sort === label"
           @click="sort = label"
@@ -268,6 +307,11 @@ const heading = computed(() =>
           {{ part }}
         </button>
       </div>
+      <a class="flow-shortcut" v-for="f in suggested" :key="f.id" :href="f.url">
+        <component :is="f.icon" :size="18" />
+        <strong>{{ f.title }}</strong><span>{{ f.summary }}</span>
+        <b>查看流程 <ArrowRight :size="14" /></b>
+      </a>
       <p v-if="state === 'error'" class="hint">
         站内人气统计暂时无法连接。<button class="text-link" @click="refresh">重试</button>
       </p>
@@ -276,21 +320,41 @@ const heading = computed(() =>
       </p>
       <section v-if="results.length" class="results" :class="{ rows: list }" aria-label="技能列表">
         <article class="card" v-for="(s, idx) of results" :key="s.id">
-          <span v-if="ranking" class="position" :class="{ ranked: rankValue(s) }">{{
-            rankValue(s) ? String(idx + 1).padStart(2, '0') : '—'
+          <span v-if="ranking" class="position" :class="{ ranked: Number(position(s, idx)) <= 3 }">{{
+            position(s, idx)
           }}</span>
           <div class="identity">
             <SkillIcon :skill="s" />
             <div>
-              <h2>
-                <a :href="s.url">{{ s.id === 'archify' ? 'Archify' : s.displayName }}</a><span
-                  v-if="recommendations.has(s.id)"
-                  class="pick"
-                  :title="recommendations.get(s.id)"
-                  >推荐</span
+              <div class="card-title">
+                <h2>
+                  <a :href="s.url">{{ s.id === 'archify' ? 'Archify' : s.displayName }}</a>
+                </h2>
+                <span
+                  v-if="hot.has(s.id)"
+                  class="hot"
+                  title="HOT · 同场景公开安装量前两名，且至少 1 万次安装"
+                  aria-label="HOT 同类热门"
                 >
-              </h2>
-              <span class="source"><GitMark />{{ s.repo }}</span>
+                  <Flame :size="15" fill="currentColor" /><b>HOT</b>
+                </span>
+              </div>
+              <div class="repo-line">
+                <span class="source"><GitMark />{{ s.repo }}</span>
+                <a
+                  class="stars"
+                  :class="starTier(s.metrics.stars ?? 0)"
+                  :href="'https://github.com/' + s.repo"
+                  target="_blank"
+                  rel="noopener"
+                  :aria-label="starTitle(s)"
+                  :title="starTitle(s)"
+                >
+                  <Star :size="13" fill="currentColor" />{{
+                    s.metrics.stars == null ? '–' : compact(s.metrics.stars)
+                  }}
+                </a>
+              </div>
             </div>
           </div>
           <SaveButton
@@ -301,6 +365,9 @@ const heading = computed(() =>
           <p class="summary">{{ s.summary }}</p>
           <div class="traits">
             <span>{{ s.category }}</span><span>{{ s.subcategory }}</span>
+            <span v-if="recommendations.has(s.id)" class="pick" :title="recommendations.get(s.id)"
+              >推荐</span
+            >
             <time v-if="latest || sort === '最近更新'">{{ s.updated }}</time>
           </div>
           <div class="card-bottom">
@@ -315,13 +382,7 @@ const heading = computed(() =>
               "
               ><PackageOpen />{{ compact(s.metrics.installs) }} 安装</span
             >
-            <span
-              v-else-if="s.metrics.stars && sort !== '安装最多'"
-              class="metric"
-              :title="'上游 GitHub 仓库 Star · ' + s.metrics.starsDate"
-              ><Star />{{ compact(s.metrics.stars) }} 星</span
-            >
-            <span class="metric" v-else>暂无统计</span>
+            <span class="metric" v-else>安装量暂缺</span>
             <span class="metric" title="站内浏览量，按浏览器每日去重"
               ><Eye />{{ state === 'ready' ? compact(stats[s.id].views) : '–' }}</span
             >
@@ -343,7 +404,7 @@ const heading = computed(() =>
         <p>点击技能右上角的书签，下次就能在这里找到它。</p>
         <a href="#/" class="btn primary">浏览技能库</a>
       </section>
-      <section v-else class="empty">
+      <section v-else-if="!suggested.length" class="empty">
         <SearchX :size="34" />
         <h2>没有匹配的技能</h2>
         <p>可以换个关键词，或试试其他分类。</p>
@@ -360,7 +421,16 @@ const heading = computed(() =>
           每个场景优先标记公开安装量最高的技能。没有可核实安装量时由编辑选取。站内浏览至少 10
           次、点赞至少 3 个的技能，也可按浏览数加三倍点赞数选出该场景人气推荐。
         </p>
-        <h3>安装、星标与站内人气</h3>
+        <h3>仓库 Star 和技能热度</h3>
+        <div class="star-key">
+          <span class="stars gold"><Star :size="13" fill="currentColor" />10 万及以上</span>
+          <span class="stars jade"><Star :size="13" fill="currentColor" />1 万至不足 10 万</span>
+          <span class="stars slate"><Star :size="13" fill="currentColor" />不足 1 万</span>
+        </div>
+        <p>
+          HOT 标记同一使用场景中累计安装量前两名且达到 1
+          万次安装的技能。颜色表示仓库关注度，同一仓库的技能共享星数。判断是否好用还要看教程、运行条件和站内反馈。
+        </p>
         <p>
           安装量是 skills.sh 的累计安装估计，星标属于整个 GitHub
           仓库。详情页给出来源和采集日期。两者都不计入站内点赞和浏览。

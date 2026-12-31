@@ -2,15 +2,11 @@
 import { computed } from 'vue'
 import MarkdownIt from 'markdown-it'
 import { FileDown } from '@lucide/vue'
+import { guideText } from '../guides'
 const props = defineProps<{ id: string }>()
-const guides = import.meta.glob<string>('../../guides/*.md', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-})
 const markdown = new MarkdownIt({ html: false, linkify: false })
 markdown.disable('image')
-const content = computed(() => guides['../../guides/' + props.id + '.md'])
+const content = computed(() => guideText(props.id))
 const html = computed(() => markdown.render(content.value))
 </script>
 <template>

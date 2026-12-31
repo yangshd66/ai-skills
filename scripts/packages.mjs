@@ -212,6 +212,30 @@ for (const id of latest.ids) {
   )
 }
 const archives = new Map()
+for (const file of readdirSync('src/flows').filter((f) => f.endsWith('.json'))) {
+  const flow = readJson('src/flows/' + file)
+  assert(file === flow.id + '.json' && /^[a-z][a-z0-9-]*$/.test(flow.id))
+  assert([flow.title, flow.summary, flow.prepare, flow.finish, flow.template].every(content))
+  assert(safe(flow.template) && !flow.template.includes('/') && flow.template !== '流程指南')
+  assert(content(readFileSync('src/flows/' + flow.id + '-template.md', 'utf8')))
+  assert(
+    flow.steps.some((step) => !step.optional) && flow.warnings.length && flow.warnings.every(content),
+  )
+  const members = new Set()
+  for (const step of flow.steps) {
+    assert(content(step.title) && typeof step.optional === 'boolean' && step.choices.length)
+    for (const c of step.choices) {
+      assert(
+        records.some((s) => s.id === c.id),
+        file + ' 引用了未收录的技能 ' + c.id,
+      )
+      assert(!members.has(c.id), file + ' 重复引用 ' + c.id)
+      assert(c.id !== 'short-drama-director', '多目录套装不能按单个技能拼装')
+      assert([c.when, c.handoff, c.prompt].every(content), file + ' 缺少交接说明或示例')
+      members.add(c.id)
+    }
+  }
+}
 for (const s of records) {
   const path = dir + '/' + s.id + '.zip'
   const bytes = pack ? await archive(s) : readFileSync(path)

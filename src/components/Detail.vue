@@ -7,6 +7,7 @@ import SkillIcon from './SkillIcon.vue'
 import GitMark from './GitMark.vue'
 import SaveButton from './SaveButton.vue'
 import InstallGuide from './InstallGuide.vue'
+import { flows } from '../flows'
 import PackagePreview from './PackagePreview.vue'
 import Vote from './Vote.vue'
 const GuideText = defineAsyncComponent(() => import('./GuideText.vue'))
@@ -48,6 +49,9 @@ const related = computed(() => {
     .slice(0, 4)
 })
 const source = computed(() => evidenceFor(props.skill.id))
+const includedIn = computed(() =>
+  flows.filter((f) => f.steps.some((step) => step.choices.some((c) => c.id === props.skill.id))),
+)
 const examples = computed(() => videoLinks(props.skill.id))
 const video: Record<string, string> = {
   archify: '7717668068687613203',
@@ -66,15 +70,17 @@ const video: Record<string, string> = {
   <div class="reading">
     <a class="back" :href="back"
       ><ArrowLeft :size="17" />返回{{
-        back === '#/douyin'
-          ? '抖音选品'
-          : back === '#/new'
-            ? '本期上新'
-            : back === '#/favorites'
-              ? '我的收藏'
-              : back === '#/ranking'
-                ? '人气排行'
-                : '技能库'
+        back.startsWith('#/flows')
+          ? '流程推荐'
+          : back === '#/douyin'
+            ? '抖音选品'
+            : back === '#/new'
+              ? '本期上新'
+              : back === '#/favorites'
+                ? '我的收藏'
+                : back === '#/ranking'
+                  ? '人气排行'
+                  : '技能库'
       }}</a
     >
     <div class="detail-layout">
@@ -225,6 +231,12 @@ const video: Record<string, string> = {
         <section>
           <h2><BookOpen />安装到项目</h2>
           <InstallGuide :id="skill.id" @copy="$emit('copy', $event)" />
+        </section>
+        <section v-if="includedIn.length">
+          <h2>配合其他技能使用</h2>
+          <a v-for="f of includedIn" class="text-link" :key="f.id" :href="f.url">
+            <component :is="f.icon" :size="17" />{{ f.title }} · 查看流程与组合下载
+          </a>
         </section>
         <section v-if="source" class="evidence">
           <h2><Link2 />抖音选品依据</h2>

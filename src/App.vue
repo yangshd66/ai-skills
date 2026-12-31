@@ -3,6 +3,8 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } f
 import { ArrowLeft, ArrowUpRight, Search, X } from '@lucide/vue'
 import { refresh, vote, recordView } from './feedback'
 import { repository, skills, submitUrl } from './catalog'
+import { flows } from './flows'
+import FlowPage from './components/FlowPage.vue'
 import Directory from './components/Directory.vue'
 import Detail from './components/Detail.vue'
 import InstallGuide from './components/InstallGuide.vue'
@@ -25,6 +27,10 @@ const showingList = computed(() =>
   ['#/', '#/favorites', '#/ranking', '#/new', '#/douyin'].includes(route.value),
 )
 const activeDirectory = computed(() => (showingList.value ? route.value : back.value))
+const flow = computed(
+  () => flows.find((f) => f.url === route.value) ?? (route.value === '#/flows' ? flows[0] : undefined),
+)
+const overview = computed(() => showingList.value || !!flow.value)
 const skill = computed(() => skills.find((s) => s.url === route.value))
 const guide = computed(() => route.value === '#/guide')
 const directory = ref<InstanceType<typeof Directory>>()
@@ -59,17 +65,19 @@ async function copy(text: string) {
   }
 }
 let offset = 0
+let searching = false
 async function navigate() {
   const old = route.value
   const next = location.hash || '#/'
-  if (showingList.value) {
+  if (overview.value) {
     back.value = old
     offset = window.scrollY
   }
   route.value = next
-  const restore = next === back.value && showingList.value
-  if (showingList.value && !restore) directory.value?.reset()
-  if (showingList.value) back.value = next
+  const restore = next === back.value && overview.value
+  if (showingList.value && !restore && !searching) directory.value?.reset()
+  searching = false
+  if (overview.value) back.value = next
   await nextTick()
   window.scrollTo(0, restore ? offset : 0)
 }
@@ -83,6 +91,11 @@ function clearSearch() {
   search.value?.blur()
 }
 function onSearch(event: Event) {
+  if (back.value.startsWith('#/flows') || flow.value) {
+    directory.value?.reset()
+    back.value = '#/'
+    searching = true
+  }
   query.value = (event.target as HTMLInputElement).value
   if (!showingList.value) {
     offset = 0
@@ -115,6 +128,7 @@ watch(
 watchEffect(() => {
   const name =
     skill.value?.title ||
+    flow.value?.title ||
     (route.value === '#/douyin'
       ? '抖音选品'
       : route.value === '#/new'
@@ -153,6 +167,7 @@ onUnmounted(() => {
       >
       <nav aria-label="主导航">
         <a href="#/" :aria-current="route === '#/' ? 'page' : undefined" @click="home">技能库</a>
+        <a href="#/flows" :aria-current="flow ? 'page' : undefined">流程推荐</a>
         <a href="#/new" :aria-current="['#/new', '#/douyin'].includes(route) ? 'page' : undefined"
           >本期上新</a
         >
@@ -201,8 +216,9 @@ onUnmounted(() => {
         @clear="query = ''"
       />
     </div>
+    <FlowPage v-if="flow" :key="flow.id" :flow="flow" @copy="copy" />
     <Detail
-      v-if="skill"
+      v-else-if="skill"
       :key="skill.id"
       :skill="skill"
       :saved="saved.includes(skill.id)"
@@ -212,7 +228,9 @@ onUnmounted(() => {
       @copy="copy"
     />
     <div v-else-if="guide" class="reading guide">
-      <a class="back" :href="back"><ArrowLeft :size="17" />返回技能库</a>
+      <a class="back" :href="back"
+        ><ArrowLeft :size="17" />返回{{ back.startsWith('#/flows') ? '流程推荐' : '技能库' }}</a
+      >
       <article class="story">
         <h1>安装指南</h1>
         <p>

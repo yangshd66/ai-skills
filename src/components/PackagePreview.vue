@@ -2,6 +2,7 @@
 import { ref, shallowRef, computed } from 'vue'
 import { FileText, FolderOpen, X } from '@lucide/vue'
 import type { Skill } from '../catalog'
+import { verifiedZip } from '../verified'
 const props = defineProps<{ skill: Skill }>()
 const modal = ref<HTMLDialogElement>()
 const files = shallowRef<Record<string, Uint8Array>>({})
@@ -28,14 +29,9 @@ async function show() {
   error.value = false
   loading.value = true
   try {
-    const [response, { unzipSync }] = await Promise.all([fetch(props.skill.zip), import('fflate')])
-    if (!response.ok) throw new Error()
-    const bytes = await response.arrayBuffer()
-    const digest = await crypto.subtle.digest('SHA-256', bytes)
-    const hash = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
-    if (hash !== props.skill.sha256) throw new Error()
+    const [bytes, { unzipSync }] = await Promise.all([verifiedZip(props.skill), import('fflate')])
     const prefix = props.skill.id + '/'
-    const zip = unzipSync(new Uint8Array(bytes), {
+    const zip = unzipSync(bytes, {
       filter: (file) => file.name.startsWith(prefix) && !file.name.endsWith('/'),
     })
     const entries = Object.entries(zip).map(
