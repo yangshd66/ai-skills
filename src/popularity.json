@@ -1,7 +1,7 @@
 {
   "ab-testing": {
     "page": "https://skills.sh/coreyhaines31/marketingskills/ab-testing",
-    "stars": 70176,
+    "stars": 70197,
     "starsDate": "2026-12-31",
     "installs": 114700,
     "installsDate": "2026-12-31"
@@ -10,7 +10,7 @@
     "page": "https://skills.sh/tt-a1i/archify/archify",
     "installs": 212200,
     "installsDate": "2026-12-31",
-    "stars": 116073,
+    "stars": 116083,
     "starsDate": "2026-12-31"
   },
   "baoyu-infographic": {
@@ -29,28 +29,28 @@
   },
   "blender-camera-framing": {
     "page": "https://skills.sh/EL4CTEO/blender-skills/blender-camera-framing",
-    "stars": 8557,
+    "stars": 8560,
     "starsDate": "2026-12-31",
     "installs": 1500,
     "installsDate": "2026-12-31"
   },
   "blender-core": {
     "page": "https://skills.sh/EL4CTEO/blender-skills/blender-core",
-    "stars": 8557,
+    "stars": 8560,
     "starsDate": "2026-12-31",
     "installs": 5600,
     "installsDate": "2026-12-31"
   },
   "brainstorming": {
     "page": "https://skills.sh/obra/superpowers/brainstorming",
-    "stars": 346328,
+    "stars": 346343,
     "starsDate": "2026-12-31",
     "installs": 481300,
     "installsDate": "2026-12-31"
   },
   "canvas-design": {
     "page": "https://skills.sh/anthropics/skills/canvas-design",
-    "stars": 213872,
+    "stars": 213883,
     "starsDate": "2026-12-31",
     "installs": 164100,
     "installsDate": "2026-12-31"
@@ -59,7 +59,7 @@
     "page": "https://skills.sh/eternityspring/shuohao-skills/character-refs",
     "installs": 575,
     "installsDate": "2026-12-31",
-    "stars": 8158,
+    "stars": 8159,
     "starsDate": "2026-12-31"
   },
   "character-sim-skill": {
@@ -71,56 +71,63 @@
   },
   "content-strategy": {
     "page": "https://skills.sh/coreyhaines31/marketingskills/content-strategy",
-    "stars": 70176,
+    "stars": 70197,
     "starsDate": "2026-12-31",
     "installs": 213900,
     "installsDate": "2026-12-31"
   },
   "copy-editing": {
     "page": "https://skills.sh/coreyhaines31/marketingskills/copy-editing",
-    "stars": 70176,
+    "stars": 70197,
     "starsDate": "2026-12-31",
     "installs": 194400,
     "installsDate": "2026-12-31"
   },
   "copywriting": {
     "page": "https://skills.sh/coreyhaines31/marketingskills/copywriting",
-    "stars": 70176,
+    "stars": 70197,
     "starsDate": "2026-12-31",
     "installs": 304400,
     "installsDate": "2026-12-31"
   },
   "docx": {
     "page": "https://skills.sh/anthropics/skills/docx",
-    "stars": 213872,
+    "stars": 213883,
     "starsDate": "2026-12-31",
     "installs": 248000,
     "installsDate": "2026-12-31"
   },
   "domain-modeling": {
     "page": "https://skills.sh/mattpocock/skills/domain-modeling",
-    "stars": 362824,
+    "stars": 362859,
     "starsDate": "2026-12-31",
     "installs": 1200000,
     "installsDate": "2026-12-31"
+  },
+  "empirical-research": {
+    "page": "https://skills.sh/DannyMac180/skills/empirical-research",
+    "installs": 2,
+    "installsDate": "2026-12-31",
+    "stars": 1284,
+    "starsDate": "2026-12-31"
   },
   "ffmpeg-skill": {
     "page": "https://skills.sh/kajisho5/ffmpeg-skill/ffmpeg-skill",
     "installs": 8500,
     "installsDate": "2026-12-31",
-    "stars": 19441,
+    "stars": 19455,
     "starsDate": "2026-12-31"
   },
   "find-skills": {
     "page": "https://skills.sh/vercel-labs/skills/find-skills",
-    "stars": 45864,
+    "stars": 45873,
     "starsDate": "2026-12-31",
     "installs": 5000000,
     "installsDate": "2026-12-31"
   },
   "frontend-design": {
     "page": "https://skills.sh/anthropics/skills/frontend-design",
-    "stars": 213872,
+    "stars": 213883,
     "starsDate": "2026-12-31",
     "installs": 1300000,
     "installsDate": "2026-12-31"
@@ -129,12 +136,12 @@
     "page": "https://skills.sh/mattpocock/skills/grilling",
     "installs": 1400000,
     "installsDate": "2026-12-31",
-    "stars": 362824,
+    "stars": 362859,
     "starsDate": "2026-12-31"
   },
   "handoff": {
     "page": "https://skills.sh/mattpocock/skills/handoff",
-    "stars": 362824,
+    "stars": 362859,
     "starsDate": "2026-12-31",
     "installs": 1300000,
     "installsDate": "2026-12-31"
@@ -143,26 +150,26 @@
     "page": "https://skills.sh/blader/humanizer/humanizer",
     "installs": 18700,
     "installsDate": "2026-12-31",
-    "stars": 86162,
+    "stars": 86166,
     "starsDate": "2026-12-31"
   },
   "hyperframes": {
     "page": "https://skills.sh/heygen-com/hyperframes/hyperframes",
     "installs": 2100000,
     "installsDate": "2026-12-31",
-    "stars": 117258,
+    "stars": 117279,
     "starsDate": "2026-12-31"
   },
   "json-canvas": {
     "page": "https://skills.sh/obsidianmd/obsidian-skills/json-canvas",
-    "stars": 60324,
+    "stars": 60327,
     "starsDate": "2026-12-31",
     "installs": 86500,
     "installsDate": "2026-12-31"
   },
   "mcp-builder": {
     "page": "https://skills.sh/anthropics/skills/mcp-builder",
-    "stars": 213872,
+    "stars": 213883,
     "starsDate": "2026-12-31",
     "installs": 165000,
     "installsDate": "2026-12-31"
@@ -171,78 +178,85 @@
     "page": "https://skills.sh/ConardLi/garden-skills/motion-showreel",
     "installs": 2300,
     "installsDate": "2026-12-31",
-    "stars": 17301,
+    "stars": 17302,
     "starsDate": "2026-12-31"
   },
   "novel-art": {
     "page": "https://skills.sh/eternityspring/shuohao-skills/novel-art",
     "installs": 661,
     "installsDate": "2026-12-31",
-    "stars": 8158,
+    "stars": 8159,
     "starsDate": "2026-12-31"
   },
   "novel-characters": {
     "page": "https://skills.sh/eternityspring/shuohao-skills/novel-characters",
     "installs": 676,
     "installsDate": "2026-12-31",
-    "stars": 8158,
+    "stars": 8159,
     "starsDate": "2026-12-31"
   },
   "novel-outline": {
     "page": "https://skills.sh/eternityspring/shuohao-skills/novel-outline",
     "installs": 675,
     "installsDate": "2026-12-31",
-    "stars": 8158,
+    "stars": 8159,
     "starsDate": "2026-12-31"
   },
   "novel-script": {
     "page": "https://skills.sh/eternityspring/shuohao-skills/novel-script",
     "installs": 666,
     "installsDate": "2026-12-31",
-    "stars": 8158,
+    "stars": 8159,
     "starsDate": "2026-12-31"
   },
   "novel-staging": {
     "page": "https://skills.sh/eternityspring/shuohao-skills/novel-staging",
     "installs": 485,
     "installsDate": "2026-12-31",
-    "stars": 8158,
+    "stars": 8159,
     "starsDate": "2026-12-31"
   },
   "novel-storyboard": {
     "page": "https://skills.sh/eternityspring/shuohao-skills/novel-storyboard",
     "installs": 685,
     "installsDate": "2026-12-31",
-    "stars": 8158,
+    "stars": 8159,
     "starsDate": "2026-12-31"
   },
   "obsidian-bases": {
     "page": "https://skills.sh/obsidianmd/obsidian-skills/obsidian-bases",
-    "stars": 60324,
+    "stars": 60327,
     "starsDate": "2026-12-31",
     "installs": 92100,
     "installsDate": "2026-12-31"
   },
   "obsidian-markdown": {
     "page": "https://skills.sh/obsidianmd/obsidian-skills/obsidian-markdown",
-    "stars": 60324,
+    "stars": 60327,
     "starsDate": "2026-12-31",
     "installs": 109400,
     "installsDate": "2026-12-31"
   },
   "pdf": {
     "page": "https://skills.sh/anthropics/skills/pdf",
-    "stars": 213872,
+    "stars": 213883,
     "starsDate": "2026-12-31",
     "installs": 260600,
     "installsDate": "2026-12-31"
   },
   "pptx": {
     "page": "https://skills.sh/anthropics/skills/pptx",
-    "stars": 213872,
+    "stars": 213883,
     "starsDate": "2026-12-31",
     "installs": 288300,
     "installsDate": "2026-12-31"
+  },
+  "project-goals": {
+    "page": "https://skills.sh/frankchu91/elemental-agent-skills/project-goals",
+    "installs": 58,
+    "installsDate": "2026-12-31",
+    "stars": 272,
+    "starsDate": "2026-12-31"
   },
   "rederive": {
     "page": "https://skills.sh/EricJujianZou/rederive/rederive",
@@ -260,14 +274,14 @@
   },
   "seo-audit": {
     "page": "https://skills.sh/coreyhaines31/marketingskills/seo-audit",
-    "stars": 70176,
+    "stars": 70197,
     "starsDate": "2026-12-31",
     "installs": 300200,
     "installsDate": "2026-12-31"
   },
   "short-drama-assets": {
     "page": "https://skills.sh/zenstory-ai/drama-skills/short-drama-assets",
-    "stars": 6525,
+    "stars": 6526,
     "starsDate": "2026-12-31",
     "installs": 6000,
     "installsDate": "2026-12-31"
@@ -281,63 +295,63 @@
   },
   "short-drama-image-prompts": {
     "page": "https://skills.sh/zenstory-ai/drama-skills/short-drama-image-prompts",
-    "stars": 6525,
+    "stars": 6526,
     "starsDate": "2026-12-31",
     "installs": 6000,
     "installsDate": "2026-12-31"
   },
   "short-drama-novel-analyze": {
     "page": "https://skills.sh/zenstory-ai/drama-skills/short-drama-novel-analyze",
-    "stars": 6525,
+    "stars": 6526,
     "starsDate": "2026-12-31",
     "installs": 5800,
     "installsDate": "2026-12-31"
   },
   "short-drama-review": {
     "page": "https://skills.sh/zenstory-ai/drama-skills/short-drama-review",
-    "stars": 6525,
+    "stars": 6526,
     "starsDate": "2026-12-31",
     "installs": 6100,
     "installsDate": "2026-12-31"
   },
   "short-drama-storyboard": {
     "page": "https://skills.sh/zenstory-ai/drama-skills/short-drama-storyboard",
-    "stars": 6525,
+    "stars": 6526,
     "starsDate": "2026-12-31",
     "installs": 6900,
     "installsDate": "2026-12-31"
   },
   "short-drama-video-prompts": {
     "page": "https://skills.sh/zenstory-ai/drama-skills/short-drama-video-prompts",
-    "stars": 6525,
+    "stars": 6526,
     "starsDate": "2026-12-31",
     "installs": 6300,
     "installsDate": "2026-12-31"
   },
   "skill-creator": {
     "page": "https://skills.sh/anthropics/skills/skill-creator",
-    "stars": 213872,
+    "stars": 213883,
     "starsDate": "2026-12-31",
     "installs": 478800,
     "installsDate": "2026-12-31"
   },
   "stack-diagram": {
     "page": "https://skills.sh/caru-ini/stack-diagram/stack-diagram",
-    "stars": 3423,
+    "stars": 3424,
     "starsDate": "2026-12-31",
     "installs": 4300,
     "installsDate": "2026-12-31"
   },
   "story-cover": {
     "page": "https://skills.sh/zenstory-ai/oh-story/story-cover",
-    "stars": 10081,
+    "stars": 10084,
     "starsDate": "2026-12-31",
     "installs": 22100,
     "installsDate": "2026-12-31"
   },
   "story-deslop": {
     "page": "https://skills.sh/zenstory-ai/oh-story/story-deslop",
-    "stars": 10081,
+    "stars": 10084,
     "starsDate": "2026-12-31",
     "installs": 23100,
     "installsDate": "2026-12-31"
@@ -346,61 +360,61 @@
     "page": "https://skills.sh/zenstory-ai/oh-story/story-long-analyze",
     "installs": 22800,
     "installsDate": "2026-12-31",
-    "stars": 10081,
+    "stars": 10084,
     "starsDate": "2026-12-31"
   },
   "story-long-scan": {
     "page": "https://skills.sh/zenstory-ai/oh-story/story-long-scan",
     "installs": 22600,
     "installsDate": "2026-12-31",
-    "stars": 10081,
+    "stars": 10084,
     "starsDate": "2026-12-31"
   },
   "story-long-write": {
     "page": "https://skills.sh/zenstory-ai/oh-story/story-long-write",
-    "stars": 10081,
+    "stars": 10084,
     "starsDate": "2026-12-31",
     "installs": 23000,
     "installsDate": "2026-12-31"
   },
   "story-review": {
     "page": "https://skills.sh/zenstory-ai/oh-story/story-review",
-    "stars": 10081,
+    "stars": 10084,
     "starsDate": "2026-12-31",
     "installs": 21900,
     "installsDate": "2026-12-31"
   },
   "story-short-write": {
     "page": "https://skills.sh/zenstory-ai/oh-story/story-short-write",
-    "stars": 10081,
+    "stars": 10084,
     "starsDate": "2026-12-31",
     "installs": 22700,
     "installsDate": "2026-12-31"
   },
   "systematic-debugging": {
     "page": "https://skills.sh/obra/superpowers/systematic-debugging",
-    "stars": 346328,
+    "stars": 346343,
     "starsDate": "2026-12-31",
     "installs": 395300,
     "installsDate": "2026-12-31"
   },
   "test-driven-development": {
     "page": "https://skills.sh/obra/superpowers/test-driven-development",
-    "stars": 346328,
+    "stars": 346343,
     "starsDate": "2026-12-31",
     "installs": 328000,
     "installsDate": "2026-12-31"
   },
   "ui-ux-pro-max": {
     "page": "https://skills.sh/nextlevelbuilder/ui-ux-pro-max-skill/ui-ux-pro-max",
-    "stars": 176904,
+    "stars": 176927,
     "starsDate": "2026-12-31",
     "installs": 542400,
     "installsDate": "2026-12-31"
   },
   "using-git-worktrees": {
     "page": "https://skills.sh/obra/superpowers/using-git-worktrees",
-    "stars": 346328,
+    "stars": 346343,
     "starsDate": "2026-12-31",
     "installs": 275300,
     "installsDate": "2026-12-31"
@@ -423,7 +437,7 @@
     "page": "https://skills.sh/Vincentwei1021/video-shotcraft/video-shotcraft",
     "installs": 19400,
     "installsDate": "2026-12-31",
-    "stars": 30064,
+    "stars": 30067,
     "starsDate": "2026-12-31"
   },
   "web-design-guidelines": {
@@ -435,7 +449,7 @@
   },
   "webapp-testing": {
     "page": "https://skills.sh/anthropics/skills/webapp-testing",
-    "stars": 213872,
+    "stars": 213883,
     "starsDate": "2026-12-31",
     "installs": 247100,
     "installsDate": "2026-12-31"
@@ -449,14 +463,14 @@
   },
   "writing-plans": {
     "page": "https://skills.sh/obra/superpowers/writing-plans",
-    "stars": 346328,
+    "stars": 346343,
     "starsDate": "2026-12-31",
     "installs": 351600,
     "installsDate": "2026-12-31"
   },
   "xlsx": {
     "page": "https://skills.sh/anthropics/skills/xlsx",
-    "stars": 213872,
+    "stars": 213883,
     "starsDate": "2026-12-31",
     "installs": 227200,
     "installsDate": "2026-12-31"

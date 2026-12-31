@@ -82,6 +82,7 @@ async function upstream(s) {
     // Select only reviewed directories and their supporting licenses before inflating.
     const selected = records.filter((item) => item.repo === s.repo && item.ref === s.ref)
     const support = new Set(selected.map((item) => item.licensePath))
+    if (s.repo === 'frankchu91/elemental-agent-skills') support.add('tools/elemental.py')
     if (s.repo === 'anthropics/skills') support.add('THIRD_PARTY_NOTICES.md')
     if (s.repo === 'eternityspring/shuohao-skills') support.add('NOTICE')
     let total = 0
@@ -118,7 +119,10 @@ async function archive(s) {
   }
   for (const path of Object.keys(files).sort()) {
     if (!included(s, path)) continue
-    if (s.id === 'short-drama-director' || s.path === '.') add(path, files[path])
+    // Match upstream scripts/install.sh without running it. The raw file is a repo-only wrapper.
+    if (s.id === 'project-goals' && path === s.path + '/scripts/elemental.py')
+      add('scripts/elemental.py', files['tools/elemental.py'])
+    else if (s.id === 'short-drama-director' || s.path === '.') add(path, files[path])
     else add(path.slice(s.path.length + 1), files[path])
   }
   if (s.repo === 'eternityspring/shuohao-skills') add('upstream/NOTICE', files.NOTICE)
@@ -169,6 +173,10 @@ function inspect(s, bytes) {
     )
   }
   if (s.repo === 'eternityspring/shuohao-skills') read('upstream/NOTICE')
+  if (s.id === 'project-goals') {
+    read('templates/GOALS.md')
+    assert(read('scripts/elemental.py').includes('def check_goals('))
+  }
   const header = read(suite ? s.path + '/SKILL.md' : 'SKILL.md').match(/^---\r?\n([\s\S]+?)\r?\n---/)
   const meta = parse(header?.[1] || '', { maxAliasCount: 0 })
   assert.equal(meta?.name, s.id)

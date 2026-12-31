@@ -1,10 +1,18 @@
 # AI Skills
 
-AI Skills 是一个面向中文用户的开源技能下载站。按你想完成的任务挑选技能，阅读使用示例，检查源文件，再下载独立的 ZIP。目前收录了 23 个上游仓库的 66 个技能，覆盖 6 个使用场景和 35 个细分任务。
+AI Skills 是一个面向中文用户的开源技能下载站。按你想完成的任务挑选技能，阅读使用示例，检查源文件，再下载独立的 ZIP。目前收录了 25 个上游仓库的 68 个技能，覆盖 6 个使用场景和 35 个细分任务。
 
-**[浏览技能库](https://yangshd66.github.io/ai-skills/)** · [抖音选品](https://yangshd66.github.io/ai-skills/#/douyin) · [本期上新](https://yangshd66.github.io/ai-skills/#/new) · [人气排行](https://yangshd66.github.io/ai-skills/#/ranking) · [安装指南](https://yangshd66.github.io/ai-skills/#/guide) · [推荐技能](https://github.com/yangshd66/ai-skills/issues/new?template=skill.yml) · [参与维护](CONTRIBUTING.md)
+**[浏览技能库](https://yangshd66.github.io/ai-skills/)** · [角色指南](https://yangshd66.github.io/ai-skills/#/roles) · [抖音选品](https://yangshd66.github.io/ai-skills/#/douyin) · [本期上新](https://yangshd66.github.io/ai-skills/#/new) · [人气排行](https://yangshd66.github.io/ai-skills/#/ranking) · [安装指南](https://yangshd66.github.io/ai-skills/#/guide) · [推荐技能](https://github.com/yangshd66/ai-skills/issues/new?template=skill.yml) · [参与维护](CONTRIBUTING.md)
 
 [![AI Skills 首页，按使用场景选择技能并直接下载](.github/preview.webp)](https://yangshd66.github.io/ai-skills/)
+
+## 按角色学习
+
+从 [产品经理](https://yangshd66.github.io/ai-skills/#/roles/product)、[研发工程师](https://yangshd66.github.io/ai-skills/#/roles/developer)、[小说作者](https://yangshd66.github.io/ai-skills/#/roles/novel)、[短剧导演](https://yangshd66.github.io/ai-skills/#/roles/drama) 或 [机械学生](https://yangshd66.github.io/ai-skills/#/roles/mechanical) 进入。每个角色先给出三个可以单独解决的问题。遇到跨步骤的任务，点开流程里的任一步，查看何时用、要交给下一步什么、哪些技能可以互换。
+
+例如，有人反馈「组合包下载失败」。只想弄清经过，可以单用 [Grill Me](guides/grilling.md)。如果团队在争论要不要自动重试，就先用 [Project Goals](guides/project-goals.md) 写清成功条件和不能退化的底线，再请 [Empirical Research](guides/empirical-research.md) 读已确认的目标，找出能推翻方案的最小试验。[查看这次离线对照与两项技能的适用边界](docs/goal-study.md)。
+
+模型分工是可选的。可以让 GPT 起草目标，人确认后，另开会话让 Claude 只看脱敏材料和目标，独立找反例。也可以用同一模型分两次完成。组合包附有分工说明，模型和账号需自备，网站不会替你向模型发送材料。
 
 ## 按流程组装技能
 
@@ -12,6 +20,8 @@ AI Skills 是一个面向中文用户的开源技能下载站。按你想完成�
 
 | 目标 | 可以怎样搭配 | 随包模板 |
 | --- | --- | --- |
+| [产品需求与验收](https://yangshd66.github.io/ai-skills/#/flows/product) | 追问需求或讨论方案 → 定目标与底线 → 找反例 → 可选评审稿、页面验收 | [产品需求验收单](src/flows/product-template.md) |
+| [功能开发与排错](https://yangshd66.github.io/ai-skills/#/flows/developer) | 确认范围 → 测试与实现 → 遇到异常时排错 → 页面验收 → 可选交接 | [研发验证记录](src/flows/developer-template.md) |
 | [小说写作与发布](https://yangshd66.github.io/ai-skills/#/flows/novel) | 长篇连载或短篇写作 → 审稿 → 可选精修、封面 → 手动投稿 | [小说投稿资料单](src/flows/novel-template.md) |
 | [短剧拍摄与制作](https://yangshd66.github.io/ai-skills/#/flows/drama) | 分集大纲 → 试拍剧本 → 服装道具 → 文字或配音分镜 → 剪辑 → 审片 | [短剧试拍场记表](src/flows/drama-template.md) |
 | [机械专业课程设计](https://yangshd66.github.io/ai-skills/#/flows/mechanical) | 工程图 PDF 或笔记 → 实测数据核算 → Word 报告 → 可选答辩演示 | [机械课程记录模板](src/flows/mechanical-template.md) |
@@ -62,7 +72,7 @@ AI Skills 是一个面向中文用户的开源技能下载站。按你想完成�
 2. 下载对应 ZIP 并解压。保留所有子目录和许可文件。按 [Codex](https://developers.openai.com/codex/skills/) 或 [Claude Code](https://code.claude.com/docs/en/skills) 的说明，把技能目录放进项目的 `.agents/skills/` 或 `.claude/skills/`。
 3. 打开新会话，复制详情页的提示词，在测试项目中验证输出。部分技能需要额外依赖或配套技能，使用前检查文件读写、外部服务和凭据需求。
 
-常规下载包保留所选版本的技能目录。漫剧老李保留总控、十个引擎及配套脚本，请按详情页的多目录安装说明操作。Video Shotcraft 是镜头卡文字规划版，不含音视频和完整渲染工程。`upstream/SOURCE.txt` 记录来源。[校验清单](src/downloads.json) 记录文件数、大小和 SHA-256。校验能判断文件是否与收录版本一致，无法保证技能行为安全或适用于每个环境。
+常规下载包保留所选版本的技能目录。Project Goals 按上游安装方式附带完整的 Python 检查器。漫剧老李保留总控、十个引擎及配套脚本，请按详情页的多目录安装说明操作。Video Shotcraft 是镜头卡文字规划版，不含音视频和完整渲染工程。`upstream/SOURCE.txt` 记录来源。[校验清单](src/downloads.json) 记录文件数、大小和 SHA-256。校验能判断文件是否与收录版本一致，无法保证技能行为安全或适用于每个环境。
 
 ## 本地开发
 

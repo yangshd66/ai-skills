@@ -27,6 +27,8 @@ function changes(skill, before, after) {
   if (['canvas-design', 'xlsx', 'pptx', 'docx', 'pdf'].includes(skill.id))
     paths.push(['THIRD_PARTY_NOTICES.md', 'blob', '第三方声明'])
   if (skill.repo === 'eternityspring/shuohao-skills') paths.push(['NOTICE', 'blob', '版权声明'])
+  if (skill.id === 'project-goals')
+    paths.push(['tools/elemental.py', 'blob', '目标检查器'], ['scripts/install.sh', 'blob', '分发规则'])
   if (skill.id === 'short-drama-director') {
     for (const file of ['run_all_checks.py', 'run_stage.py', 'LICENSE', 'README.md', 'WIKI_INDEX.md'])
       paths.push([file, 'blob', file])

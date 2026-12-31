@@ -3,7 +3,6 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import {
   ArrowUpRight,
   Check,
-  CheckCircle2,
   ChevronDown,
   CircleAlert,
   Copy,
@@ -121,11 +120,10 @@ async function download() {
         <span :style="{ color: f.color }" class="scene-icon"
           ><component :is="f.icon" :size="23"
         /></span>
-        <span
+        <span class="scene-name"
           ><strong>{{ f.title }}</strong
-          ><small>{{ f.summary }}</small></span
+          ><small>{{ f.role }}</small></span
         >
-        <CheckCircle2 v-if="f.id === flow.id" class="chosen" :size="18" />
       </a>
     </div>
     <div class="flow-layout">
@@ -135,6 +133,9 @@ async function download() {
             {{ flow.title }}<small>{{ flow.steps.length }} 步</small>
           </h2>
           <p>{{ flow.prepare }}</p>
+          <a class="text-link role-guide-link" :href="'#/roles/' + flow.id"
+            >{{ flow.role }} · 查看单项用法与模型分工</a
+          >
         </header>
         <div
           v-for="(step, i) of flow.steps"
@@ -337,7 +338,7 @@ summary,
 .choices {
   display: grid;
   gap: 16px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 .scenarios a,
 article,
@@ -367,21 +368,15 @@ aside section {
 }
 .scenarios strong {
   display: block;
-  font-size: 17px;
-  margin: 0 20px 4px 0;
+  font-size: 15px;
+  margin: 0 0 3px;
 }
-.scenarios a[aria-current] strong,
-.chosen {
+.scenarios a[aria-current] strong {
   color: var(--blue);
 }
-.chosen {
-  position: absolute;
-  top: 21px;
-  right: 18px;
-}
 .scene-icon {
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   flex: none;
   display: grid;
   place-items: center;
@@ -653,17 +648,6 @@ ul li::marker {
   .flow-layout {
     gap: 15px;
   }
-  .scenarios a {
-    padding: 14px;
-    gap: 10px;
-  }
-  .scenarios strong {
-    font-size: 16px;
-  }
-  .chosen {
-    top: 17px;
-    right: 14px;
-  }
   .choices button {
     gap: 8px;
     padding: 10px;
@@ -683,12 +667,6 @@ ul li::marker {
   }
   .flows {
     padding-bottom: 60px;
-  }
-  .scenarios {
-    gap: 8px;
-  }
-  .scenarios a {
-    padding: 12px;
   }
   .scene-icon {
     width: 30px;
@@ -745,22 +723,6 @@ ul li::marker {
   }
 }
 @media (max-width: 730px) {
-  .scenarios small,
-  .chosen {
-    display: none;
-  }
-  .scenarios a {
-    align-items: center;
-    flex-direction: column;
-    padding: 10px 3px;
-    gap: 6px;
-    border-radius: 9px;
-  }
-  .scenarios strong {
-    font-size: 13px;
-    text-align: center;
-    margin: 0;
-  }
   .flow-heading {
     display: block;
     margin-bottom: 12px;
@@ -821,12 +783,6 @@ ul li::marker {
   }
 }
 @media (max-width: 416px) {
-  .scenarios {
-    gap: 5px;
-  }
-  .scenarios strong {
-    font-size: 12px;
-  }
   .choices small {
     font-size: 12px;
   }
@@ -836,9 +792,6 @@ ul li::marker {
   }
 }
 @media (max-width: 360px) {
-  .scenarios strong {
-    font-size: 11px;
-  }
   .stage-head h3 {
     font-size: 15px;
   }
@@ -847,6 +800,66 @@ ul li::marker {
   }
   .mobile-client {
     font-size: 12px;
+  }
+}
+
+.role-guide-link {
+  margin-top: 7px;
+  font-size: 14px;
+}
+.scenarios {
+  gap: 12px;
+}
+.scenarios a {
+  padding: 15px;
+  align-items: center;
+  gap: 11px;
+}
+@media (max-width: 1130px) {
+  .scenarios a {
+    padding: 12px 9px;
+    gap: 7px;
+  }
+  .scenarios strong {
+    font-size: 14px;
+  }
+}
+@media (max-width: 940px) {
+  .scenarios a {
+    flex-direction: column;
+    text-align: center;
+  }
+  .scenarios {
+    gap: 6px;
+  }
+  .scenarios strong {
+    font-size: 13px;
+  }
+  .scenarios small {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  .scenarios {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .scenarios a {
+    grid-column: span 2;
+    padding: 9px 2px;
+    gap: 5px;
+  }
+  .scenarios a:nth-child(n + 4) {
+    grid-column: span 3;
+    flex-direction: row;
+    justify-content: center;
+  }
+  .scenarios strong {
+    font-size: 12px;
+  }
+}
+@media (max-width: 370px) {
+  .scenarios strong {
+    font-size: 11px;
   }
 }
 </style>

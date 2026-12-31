@@ -4,6 +4,8 @@ import { ArrowLeft, ArrowUpRight, Search, X } from '@lucide/vue'
 import { refresh, vote, recordView } from './feedback'
 import { repository, skills, submitUrl } from './catalog'
 import { flows } from './flows'
+import { roles } from './roles'
+import RolePage from './components/RolePage.vue'
 import FlowPage from './components/FlowPage.vue'
 import Directory from './components/Directory.vue'
 import Detail from './components/Detail.vue'
@@ -30,7 +32,10 @@ const activeDirectory = computed(() => (showingList.value ? route.value : back.v
 const flow = computed(
   () => flows.find((f) => f.url === route.value) ?? (route.value === '#/flows' ? flows[0] : undefined),
 )
-const overview = computed(() => showingList.value || !!flow.value)
+const role = computed(
+  () => roles.find((r) => r.url === route.value) ?? (route.value === '#/roles' ? roles[0] : undefined),
+)
+const overview = computed(() => showingList.value || !!flow.value || !!role.value)
 const skill = computed(() => skills.find((s) => s.url === route.value))
 const guide = computed(() => route.value === '#/guide')
 const directory = ref<InstanceType<typeof Directory>>()
@@ -91,7 +96,7 @@ function clearSearch() {
   search.value?.blur()
 }
 function onSearch(event: Event) {
-  if (back.value.startsWith('#/flows') || flow.value) {
+  if (/^#\/(roles|flows)/.test(back.value) || flow.value || role.value) {
     directory.value?.reset()
     back.value = '#/'
     searching = true
@@ -128,6 +133,7 @@ watch(
 watchEffect(() => {
   const name =
     skill.value?.title ||
+    (role.value && role.value.name + ' · 角色指南') ||
     flow.value?.title ||
     (route.value === '#/douyin'
       ? '抖音选品'
@@ -167,7 +173,12 @@ onUnmounted(() => {
       >
       <nav aria-label="主导航">
         <a href="#/" :aria-current="route === '#/' ? 'page' : undefined" @click="home">技能库</a>
-        <a href="#/flows" :aria-current="flow ? 'page' : undefined">流程推荐</a>
+        <a href="#/roles" aria-label="角色指南" :aria-current="role ? 'page' : undefined"
+          >角色<span>指南</span></a
+        >
+        <a href="#/flows" aria-label="流程推荐" :aria-current="flow ? 'page' : undefined"
+          >流程<span>推荐</span></a
+        >
         <a href="#/new" :aria-current="['#/new', '#/douyin'].includes(route) ? 'page' : undefined"
           >本期上新</a
         >
@@ -216,7 +227,8 @@ onUnmounted(() => {
         @clear="query = ''"
       />
     </div>
-    <FlowPage v-if="flow" :key="flow.id" :flow="flow" @copy="copy" />
+    <RolePage v-if="role" :key="role.id" :role="role" @copy="copy" />
+    <FlowPage v-else-if="flow" :key="flow.id" :flow="flow" @copy="copy" />
     <Detail
       v-else-if="skill"
       :key="skill.id"
@@ -229,7 +241,9 @@ onUnmounted(() => {
     />
     <div v-else-if="guide" class="reading guide">
       <a class="back" :href="back"
-        ><ArrowLeft :size="17" />返回{{ back.startsWith('#/flows') ? '流程推荐' : '技能库' }}</a
+        ><ArrowLeft :size="17" />返回{{
+          back.startsWith('#/roles') ? '角色指南' : back.startsWith('#/flows') ? '流程推荐' : '技能库'
+        }}</a
       >
       <article class="story">
         <h1>安装指南</h1>

@@ -30,17 +30,20 @@
 3. 常规包从上游归档提取。对含大体积媒体、仅需文字的项目或使用 export-ignore 的仓库，在 [selective.mjs](scripts/selective.mjs) 按文件清单读取固定提交，用 Git blob ID 和长度逐文件核对，仅将匹配的文件写入包。变更清单时一起检查更新脚本和随附许可。已有缓存位于 `.cache/selected/`。
 4. 烁皓模块保留 Apache-2.0 的 NOTICE。漫剧老李保留十个配套引擎和根目录脚本，解压后要保持同级。Video Shotcraft 使用根目录入口与限定的文字资料，详情应始终标明分发范围。
 
-## 维护流程组合
+## 维护角色指南与流程组合
 
 1. 在 [src/flows](src/flows/) 按目标维护 JSON 和同名的 `-template.md`，在 [flows.ts](src/flows.ts) 登记场景、图标和检索词。步骤的 `choices` 首项为默认项。逐项说明适用条件、交接文件和可复制指令，明确标出选配步骤。
 2. 实际核对前后步骤的输入、输出及版本要求。只让可交接的技能互相替换。跳过选配时，说明需要自己备好什么材料。套装里若有总控和并列子目录，请单独分发。
-3. 下架技能时同步调整流程。构建会检查模板、引用和重复项。测试覆盖 Codex、Claude Code 的组合选择、文件与许可、校验失败及重试。调整目录结构时核对 [bundle.ts](src/bundle.ts) 和 [流程测试](tests/flows.test.mjs)。
+3. 在 [roles.ts](src/roles.ts) 用相同的流程 ID 关联角色。为每个单项写出一个具体问题和可以停止的条件。组合说明要解释配合的收益，模型分工要标明交接材料和人工复核项。角色页、技能详情、组合包的《流程指南.md》会共用这些数据。
+4. 下架技能时同步调整角色和流程。构建会检查模板、引用和重复项。测试覆盖 Codex、Claude Code 的组合选择、文件与许可、校验失败及重试。调整目录结构时核对 [bundle.ts](src/bundle.ts) 和 [流程测试](tests/flows.test.mjs)。
 
 ## 更新或撤下
 
 - **检查上游** 运行 `npm run check:updates` 检查全部条目，或用 `npm run check:updates -- frontend-design` 检查单项。命令联网比对固定版本和默认分支的技能目录、许可等变动，只报告差异。另行核对外部依赖和独立授权。
 - **升级版本** 阅读差异，复核许可与权限，修改 `ref` 和有变化的字段，同步更新讲解与示例。仅修正文案时可直接验证，无需改动上游日期或重新打包。
 - **撤下条目** 同时移除对应的 `catalog/<id>.json`、`guides/<id>.md` 和 `public/downloads/<id>.zip`，清理精选、图标、排序、上新清单、抖音选品和指南里的相关引用，替换依赖该条目的测试样例，再重新打包。撤下会移除后续发布的站内下载入口，用户已下载的文件仍会保留。
+
+Project Goals 的源目录内只有检查器入口。打包时按上游安装逻辑取同一提交的 `tools/elemental.py` 写入包内的 `scripts/elemental.py`。升级时同时复核上游安装脚本和检查器，确认独立解压后可用。两个上游仓库均提供 `empirical-research`，本站保留 Dan McAteer 的实现，避免同名目录互相覆盖。修改产品经理页的离线示例前，用 `node scripts/retry-study.mjs` 复查[试验记录](docs/goal-study.md)。
 
 ## 推荐依据与站内统计
 

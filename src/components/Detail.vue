@@ -15,6 +15,8 @@ const props = defineProps<{ skill: Skill; saved: boolean; back: string }>()
 defineEmits<{ copy: [text: string]; toggle: []; like: [id: string] }>()
 const link = () => location.href
 const companion: Record<string, string> = {
+  'project-goals': 'empirical-research',
+  'empirical-research': 'project-goals',
   'story-long-scan': 'story-long-analyze',
   'story-long-analyze': 'story-long-scan',
   'novel-outline': 'novel-characters',
@@ -70,17 +72,19 @@ const video: Record<string, string> = {
   <div class="reading">
     <a class="back" :href="back"
       ><ArrowLeft :size="17" />返回{{
-        back.startsWith('#/flows')
-          ? '流程推荐'
-          : back === '#/douyin'
-            ? '抖音选品'
-            : back === '#/new'
-              ? '本期上新'
-              : back === '#/favorites'
-                ? '我的收藏'
-                : back === '#/ranking'
-                  ? '人气排行'
-                  : '技能库'
+        back.startsWith('#/roles')
+          ? '角色指南'
+          : back.startsWith('#/flows')
+            ? '流程推荐'
+            : back === '#/douyin'
+              ? '抖音选品'
+              : back === '#/new'
+                ? '本期上新'
+                : back === '#/favorites'
+                  ? '我的收藏'
+                  : back === '#/ranking'
+                    ? '人气排行'
+                    : '技能库'
       }}</a
     >
     <div class="detail-layout">
@@ -234,9 +238,12 @@ const video: Record<string, string> = {
         </section>
         <section v-if="includedIn.length">
           <h2>配合其他技能使用</h2>
-          <a v-for="f of includedIn" class="text-link" :key="f.id" :href="f.url">
-            <component :is="f.icon" :size="17" />{{ f.title }} · 查看流程与组合下载
-          </a>
+          <div v-for="f of includedIn" :key="f.id" class="detail-flow">
+            <a class="text-link" :href="'#/roles/' + f.id"
+              ><component :is="f.icon" :size="17" />{{ f.role }}指南</a
+            >
+            <a class="text-link" :href="f.url">{{ f.title }} · 组合下载</a>
+          </div>
         </section>
         <section v-if="source" class="evidence">
           <h2><Link2 />抖音选品依据</h2>

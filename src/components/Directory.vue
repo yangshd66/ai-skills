@@ -4,6 +4,7 @@ import {
   Bookmark,
   ChartNoAxesColumn,
   ArrowRight,
+  UsersRound,
   ChevronDown,
   CircleHelp,
   Download,
@@ -36,6 +37,7 @@ import {
 import { state, stats, recommendations, preview, refresh } from '../feedback'
 import edition from '../latest.json'
 import { flows } from '../flows'
+import { roles } from '../roles'
 import GitMark from './GitMark.vue'
 import Vote from './Vote.vue'
 import SaveButton from './SaveButton.vue'
@@ -230,6 +232,13 @@ const heading = computed(() =>
         v-if="!favorites && !ranking && !latest && !promoted && !terms.length && !category"
         @rules="rules?.showModal()"
       />
+      <div
+        v-if="!favorites && !ranking && !latest && !promoted && !terms.length && !category"
+        class="role-shelf"
+      >
+        <a href="#/roles"><UsersRound :size="17" />按角色找</a>
+        <a v-for="r of roles" :key="r.id" :href="r.url">{{ r.name }}</a>
+      </div>
       <div class="section-head directory-heading">
         <h1>
           {{ !results.length && suggested.length ? '相关流程' : heading
@@ -307,11 +316,16 @@ const heading = computed(() =>
           {{ part }}
         </button>
       </div>
-      <a class="flow-shortcut" v-for="f in suggested" :key="f.id" :href="f.url">
+      <div class="flow-match" v-for="f in suggested" :key="f.id">
         <component :is="f.icon" :size="18" />
-        <strong>{{ f.title }}</strong><span>{{ f.summary }}</span>
-        <b>查看流程 <ArrowRight :size="14" /></b>
-      </a>
+        <a :href="'#/roles/' + f.id"
+          ><strong>{{ f.role }}指南</strong></a
+        >
+        <span>{{ f.title }}</span>
+        <a class="flow-shortcut" :href="f.url"
+          ><b>查看流程 <ArrowRight :size="14" /></b
+        ></a>
+      </div>
       <p v-if="state === 'error'" class="hint">
         站内人气统计暂时无法连接。<button class="text-link" @click="refresh">重试</button>
       </p>

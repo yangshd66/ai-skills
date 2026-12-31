@@ -74,6 +74,11 @@
     "files": 6,
     "sha256": "d3f101240945004e813b8df167c73ed45d79bb4ccf41f7c50bc5c39e5585b229"
   },
+  "empirical-research": {
+    "size": 4138,
+    "files": 3,
+    "sha256": "1475277557e6e480c2e2accd4567bc541bf493e32e58d7b5f1dff10adadb7a65"
+  },
   "ffmpeg-skill": {
     "size": 8243,
     "files": 3,
@@ -173,6 +178,11 @@
     "size": 205327,
     "files": 60,
     "sha256": "d1d91d47f5687f837301ff6b3e67efe2acf6a103a5b24ddb5688424ef188f3ef"
+  },
+  "project-goals": {
+    "size": 11870,
+    "files": 5,
+    "sha256": "c4a79e0058c0e0757c1e049378873e197af0d4efed015f9e37c078c8b264faaa"
   },
   "rederive": {
     "size": 14078,

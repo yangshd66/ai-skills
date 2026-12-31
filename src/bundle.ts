@@ -2,6 +2,7 @@ import { strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
 import type { Client, Flow, Selection } from './flows'
 import { guideText } from './guides'
 import { verifiedZip } from './verified'
+import { roles } from './roles'
 const templates = import.meta.glob<string>('./flows/*-template.md', {
   query: '?raw',
   import: 'default',
@@ -9,6 +10,7 @@ const templates = import.meta.glob<string>('./flows/*-template.md', {
 })
 
 function readme(flow: Flow, steps: Selection, client: Client, starter: string) {
+  const profile = roles.find((r) => r.id === flow.id)!
   const lines = [
     '# ' + flow.title,
     flow.summary,
@@ -24,6 +26,10 @@ function readme(flow: Flow, steps: Selection, client: Client, starter: string) {
       ' 中打开这个项目并新建会话。将下方示例换成自己的任务，逐步确认结果后再继续。',
     '> ' + starter,
     '本次附带 [' + flow.template + '](' + flow.template + '.md)。先复制一份，再填写自己的材料。',
+    '## ' + profile.name + '的模型分工参考',
+    '只需处理本次选中的步骤。以下模型仅作举例，包内不含模型。也可以用同一个模型开两个独立会话，交接前先脱敏。',
+    ...profile.models.map(([name, action]) => '- **' + name + '**　' + action),
+    '人工确认　' + profile.check,
     '## 组合注意事项',
     ...flow.warnings.map((w) => '- ' + w),
   ]
